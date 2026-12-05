@@ -1,0 +1,47 @@
+# Environment and secret files
+.env
+.env.local
+.env.*.local
+.env.php-local
+!.env.php-local.example
+
+# Legacy codebase & AI/IDE tooling
+/legacy/
+.agents/
+.cursor/
+.taste-skill/
+skills-lock.json
+
+# Runtime storage, logs and temporary files
+/storage/
+*.log
+*.tmp
+*.cache
+
+# Dependencies & build outputs
+/vendor/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tsbuildinfo
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local DB / Docker artifacts
+postgres_data/
+*.sql.gz
+*.sqlite

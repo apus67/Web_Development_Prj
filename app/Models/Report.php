@@ -1,0 +1,43 @@
+<?php
+namespace Models;
+use Core\Database as DB;
+class Report {
+    public const SELECT="SELECT r.*,u.full_name student_name,u.email student_email,b.name building_name,l.name location_name,l.floor_id,f.name floor_name,c.name category_name,i.id incident_id,i.status incident_status,i.deadline,i.urgency incident_urgency,a.assignee_id,a.department_id,s.full_name assignee_name,d.name department_name FROM incident_reports r JOIN users u ON u.id=r.student_id JOIN buildings b ON b.id=r.building_id JOIN locations l ON l.id=r.location_id LEFT JOIN floors f ON f.id=l.floor_id JOIN categories c ON c.id=r.category_id LEFT JOIN incidents i ON i.report_id=r.id LEFT JOIN incident_assignments a ON a.incident_id=i.id AND a.is_current=1 LEFT JOIN users s ON s.id=a.assignee_id LEFT JOIN departments d ON d.id=a.department_id";
+    public static function listing(array $u,array $q): array {
+        $where=['1=1']; $args=[];
+        if ($u['role']==='STUDENT') { $where[]='r.student_id=?'; $args[]=$u['id']; }
+        if ($u['role']==='TECH_STAFF') { if (!$u['department_id']) fail('Chưa được gán phòng ban.',403); $where[]='a.assignee_id=?'; $args[]=$u['id']; }
+        if (($q['view']??'')==='pending') $where[]="r.status='PENDING'";
+        if (($q['view']??'')==='incidents') $where[]='i.id IS NOT NULL';
+        foreach (['building_id'=>'r.building_id','floor_id'=>'l.floor_id','category_id'=>'r.category_id','location_id'=>'r.location_id'] as $key=>$col) if (!empty($q[$key])) { $where[]="$col=?"; $args[]=(int)$q[$key]; }
+        if (($q['scope']??'')==='approved') $where[]="r.status='APPROVED'";
+        if (($q['scope']??'')==='active') $where[]="r.status IN ('PENDING','APPROVED')";
+        foreach (['from'=>'>=','to'=>'<'] as $key=>$operator) if (!empty($q[$key])) {
+            $parsed=\DateTimeImmutable::createFromFormat('!Y-m-d',$q[$key]);
+            if (!$parsed || $parsed->format('Y-m-d')!==$q[$key]) fail('Khoảng ngày không hợp lệ.');
+            $where[]="r.created_at $operator ?";$args[]=$q[$key];
+        }
+        if (!empty($q['urgency'])) { if ($q['urgency']==='UNSET') $where[]='r.urgency IS NULL'; else { $where[]='r.urgency=?';$args[]=$q['urgency']; } }
+        if (!empty($q['status'])) {
+            if ($q['status']==='OPEN_WORK') $where[]="i.status IN ('ASSIGNED','IN_PROGRESS')";
+            else { $where[]=in_array($q['status'],['PENDING','APPROVED','REJECTED','CANCELLED'],true)?'r.status=?':'i.status=?'; $args[]=$q['status']; }
+        }
+        if (!empty($q['search'])) { $where[]='(r.title LIKE ? OR l.name LIKE ?)'; $args[]='%'.$q['search'].'%'; $args[]='%'.$q['search'].'%'; }
+        $base=self::SELECT.' WHERE '.implode(' AND ',$where);
+        $total=(int)DB::one('SELECT COUNT(*) total FROM ('.$base.') x',$args)['total'];
+        $page=min(max(1,(int)($q['page']??1)),max(1,(int)ceil($total/10))); $offset=($page-1)*10;
+        $order=($q['view']??'')==='pending'?'r.urgency IS NULL,r.urgency ASC,r.created_at ASC,r.id ASC':($u['role']==='TECH_STAFF'?'i.urgency ASC,i.deadline IS NULL,i.deadline ASC,r.id DESC':(($q['view']??'')==='incidents'?'i.urgency ASC,i.created_at DESC,i.id DESC':'r.id DESC'));
+        return ['items'=>DB::all($base." ORDER BY $order LIMIT 10 OFFSET $offset",$args),'total'=>$total,'page'=>$page,'totalPages'=>(int)ceil($total/10)];
+    }
+    public static function detail(array $u,int $id): array {
+        $r=DB::one(self::SELECT.' WHERE r.id=?',[$id]);
+        if (!$r) fail('Không tìm thấy báo cáo.',404);
+        if (($u['role']==='STUDENT' && (int)$r['student_id']!==(int)$u['id']) || ($u['role']==='TECH_STAFF' && (int)$r['assignee_id']!==(int)$u['id'])) fail('Không có quyền xem báo cáo.',403);
+        $r['media']=DB::all('SELECT id,url FROM media WHERE report_id=?',[$id]);
+        $r['histories']=DB::all('SELECT h.*,u.full_name actor_name FROM histories h JOIN users u ON u.id=h.actor_id WHERE report_id=? ORDER BY h.id DESC',[$id]);
+        $r['notes']=DB::all('SELECT n.*,u.full_name author_name FROM incident_progress_notes n JOIN users u ON u.id=n.author_id WHERE incident_id=? ORDER BY n.id DESC',[$r['incident_id']??0]);
+        $r['resolution']=DB::one('SELECT * FROM incident_resolutions WHERE incident_id=? ORDER BY id DESC LIMIT 1',[$r['incident_id']??0]);
+        if ($r['resolution']) $r['resolution']['media']=DB::all('SELECT id,url FROM media WHERE resolution_id=?',[$r['resolution']['id']]);
+        return $r;
+    }
+}
