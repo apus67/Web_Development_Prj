@@ -14,8 +14,25 @@ function toast(message) { const el=$('#toast');el.textContent=message;el.classLi
 async function api(path, data, method) {
   return request(link('api/'+path),data,method);
 }
-function request(url,data,method) {
-  return new Promise((resolve,reject)=>window.jQuery.ajax({url,method:method || (data===undefined?'GET':'POST'),dataType:'json',headers:{'X-CSRF-Token':$('meta[name="csrf-token"]').content},processData:false,contentType:data instanceof FormData?false:'application/json',data:data===undefined?undefined:data instanceof FormData?data:JSON.stringify(data),timeout:60000}).done(result=>resolve(result.data)).fail(xhr=>reject(new Error(xhr.responseJSON?.error || 'Không nhận được phản hồi từ máy chủ. Vui lòng thử lại.'))));
+async function request(url, data, method) {
+  const headers = {'X-CSRF-Token': $('meta[name="csrf-token"]').content};
+  const multipart = data instanceof FormData;
+  if (!multipart && data !== undefined) headers['Content-Type'] = 'application/json';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try {
+    const response = await fetch(url, {
+      method: method || (data === undefined ? 'GET' : 'POST'), headers,
+      body: multipart ? data : JSON.stringify(data), signal: controller.signal
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Yêu cầu không thành công.');
+    return result.data;
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof SyntaxError || controller.signal.aborted)
+      throw new Error('Không nhận được phản hồi từ máy chủ. Vui lòng thử lại.');
+    throw error;
+  } finally { clearTimeout(timer); }
 }
 function apiQuery(path,params={}) {return request(link('api/'+path,params));}
 async function submit(form, fn) {
@@ -29,7 +46,30 @@ function modal(title,body,onSubmit) {
 }
 const actions = (label='Lưu thay đổi') => `<div class="form-actions"><button type="button" class="btn secondary" data-close>Hủy</button><button type="submit" class="btn primary">${label}</button></div>`;
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('#modal').close();});
-$('#mobile-menu')?.addEventListener('click',()=>$('.sidebar').classList.toggle('open'));
+$('#reveal')?.addEventListener('click', event => {
+  const field = $('#password');
+  const show = field.type === 'password';
+  field.type = show ? 'text' : 'password';
+  event.currentTarget.textContent = show ? 'Ẩn' : 'Hiện';
+  event.currentTarget.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+});
+const menu = $('#mobile-menu');
+if (menu) {
+  const sidebar = $('.sidebar');
+  function toggleMenu(open) {
+    sidebar.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    $('.workspace').inert = open;
+    (open ? $('#close-menu') : menu).focus();
+  }
+  menu.onclick = () => toggleMenu(true);
+  $('#close-menu').onclick = $('.scrim').onclick = () => toggleMenu(false);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) toggleMenu(false);
+  });
+  matchMedia('(max-width: 800px)').addEventListener('change', () => toggleMenu(false));
+  $('.nav-item.active')?.setAttribute('aria-current', 'page');
+}
 $$('[data-logout]').forEach(b=>b.onclick=async()=>{try{const r=await api('logout',{});location.href=r.redirect;}catch(e){toast(e.message);}});
 const auth=$('[data-auth]');if(auth)auth.onsubmit=e=>{e.preventDefault();submit(auth,async()=>{const r=await api(auth.dataset.auth,formData(auth));location.href=r.redirect;});};
 let master;const getMaster=async(refresh=false)=>!refresh&&master || (master=await api('master'));
@@ -37,6 +77,15 @@ const queryParams=new URLSearchParams(location.search);
 let listPage=1,view=role==='ADMIN'?(queryParams.get('view')||'pending'):'all',listRequest=0;
 const reportContext=Object.fromEntries(['from','to','scope','category_id','location_id','urgency'].filter(k=>queryParams.has(k)).map(k=>[k,queryParams.get(k)]));
 function pager(data) { return `<div class="pagination"><span>${data.total} kết quả · Trang ${data.page}/${Math.max(1,data.totalPages)}</span><div><button data-page="${data.page-1}" ${data.page<=1?'disabled':''}>Trước</button> <button data-page="${data.page+1}" ${data.page>=data.totalPages?'disabled':''}>Sau</button></div></div>`; }
+// Reuse the table headings as field labels in the narrow card layout.
+function labelRows(container) {
+  const table = $(container + ' table');
+  if (!table) return;
+  const headings = [...table.tHead.rows[0].cells].map(cell => cell.textContent);
+  for (const row of table.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
+  }
+}
 async function loadReports() {
   const request=++listRequest;
   try {
@@ -44,6 +93,7 @@ async function loadReports() {
     if(request!==listRequest)return;
     listPage=data.page;
     $('#report-list').innerHTML=data.items.length?`<div class="table-scroll"><table><thead><tr><th>Báo cáo / sự cố</th><th>Vị trí</th><th>Mức độ</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody>${data.items.map(r=>`<tr><td><strong>${esc(r.title)}</strong><small>#BC${String(r.id).padStart(4,'0')} · ${esc(r.category_name)}</small></td><td>${esc(r.location_name)}<small>${esc(r.building_name)} · ${esc(r.floor_name || 'Không phân tầng')}</small></td><td>${badge(r.incident_urgency || r.urgency)}</td><td>${badge(r.incident_status || r.status)}${r.assignee_name?`<small>${esc(r.assignee_name)}</small>`:''}</td><td><small>${date(r.created_at)}</small></td><td><a class="table-link" href="${link('detail',{id:r.id})}">Xem chi tiết</a></td></tr>`).join('')}</tbody></table></div>${pager(data)}`:empty('Chưa có báo cáo trong danh sách này','Báo cáo phù hợp với bộ lọc sẽ xuất hiện tại đây.');
+    labelRows('#report-list');
     $$('[data-page]',$('#report-list')).forEach(b=>b.onclick=()=>{listPage=Number(b.dataset.page);loadReports();});
   } catch(e){$('#report-list').innerHTML=empty('Không tải được danh sách',e.message);}
 }
@@ -66,7 +116,7 @@ function setupUploader(input,container,max) {
   input.onchange=async()=>{
     const files=[...input.files];if(files.length+state.ids.length>max){toast(`Tối đa ${max} ảnh.`);input.value='';return;}
     state.busy=true;input.disabled=true;
-    for(const file of files){try{if(file.size>5*1024*1024)throw new Error('Ảnh không được quá 5 MB.');const fd=new FormData();fd.append('image',file);const r=await api('upload',fd);state.ids.push(r.id);const figure=document.createElement('figure');figure.innerHTML=`<img src="${esc(r.url)}" alt="Ảnh đã tải lên"><button type="button">Bỏ ảnh</button>`;$('button',figure).onclick=()=>{state.ids=state.ids.filter(id=>id!==r.id);figure.remove();};container.append(figure);}catch(e){toast(e.message);}}
+    for(const file of files){try{if(file.size>5*1024*1024)throw new Error('Ảnh không được quá 5 MB.');const fd=new FormData();fd.append('image',file);const r=await api('upload',fd);state.ids.push(r.id);const figure=document.createElement('figure');figure.innerHTML=`<span class="preview"><img src="${esc(r.url)}" alt="Ảnh đã tải lên"></span><button type="button">Bỏ ảnh</button>`;$('button',figure).onclick=()=>{state.ids=state.ids.filter(id=>id!==r.id);figure.remove();};container.append(figure);}catch(e){toast(e.message);}}
     state.busy=false;input.disabled=false;input.value='';
   };return state;
 }
@@ -113,6 +163,7 @@ function renderManage() {
   managePage=Math.min(managePage,Math.max(1,Math.ceil(filtered.length/10)));
   const rows=filtered.slice((managePage-1)*10,managePage*10),people=['students','staff'].includes(kind);
   $('#manage-list').innerHTML=rows.length?`<div class="table-scroll"><table><thead><tr><th>${people?'Họ và tên':'Tên'}</th><th>${people?'Email / Phòng ban':'Mô tả'}</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.full_name||r.name)}</strong>${kind==='departments'?`<small>${r.member_count} thành viên · ${r.ongoing_count} việc đang mở</small>`:''}</td><td>${esc(r.email||r.description||'—')}${r.department_name?`<small>${esc(r.department_name)}</small>`:''}</td><td><span class="badge ${Number(r.is_active)?'green':'gray'}">${Number(r.is_active)?'Đang hoạt động':'Ngừng hoạt động'}</span></td><td><button class="table-link" data-edit="${r.id}">Chỉnh sửa</button> ${!Number(r.is_active)?`<button class="table-link" data-delete="${r.id}">Xóa</button>`:''}</td></tr>`).join('')}</tbody></table></div>${pager({total:filtered.length,page:managePage,totalPages:Math.ceil(filtered.length/10)})}`:empty('Chưa có dữ liệu','Thêm mới hoặc thay đổi bộ lọc để xem danh sách.');
+  labelRows('#manage-list');
   $$('[data-edit]').forEach(b=>b.onclick=()=>editRecord(records.find(r=>Number(r.id)===Number(b.dataset.edit))).catch(e=>toast(e.message)));
   $$('[data-delete]').forEach(b=>b.onclick=()=>{modal('Xóa dữ liệu',`<p>Chỉ xóa được mục đã ngừng hoạt động và chưa có lịch sử liên quan.</p>${actions('Xác nhận xóa')}`,async()=>{await api(`manage/${kind}/${b.dataset.delete}`,{action:'delete'});$('#modal').close();await loadManage();});});
   $$('[data-page]',$('#manage-list')).forEach(b=>b.onclick=()=>{managePage=Number(b.dataset.page);renderManage();});
