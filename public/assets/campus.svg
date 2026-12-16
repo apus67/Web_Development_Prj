@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 235" fill="none">
+<defs>
+ <pattern id="windows" width="30" height="28" patternUnits="userSpaceOnUse"><path fill="#aac5fc" d="M3 3h21v18H3z"/><path stroke="#fff" d="M13 3v18"/></pattern>
+ <g id="tree"><path fill="#d9e6ff" d="M0 0c-32 0-29-30-18-55 13-32 24-32 36 0C29-30 32 0 0 0Z"/><path d="M0 17v-68M0-18l13-14M0-28l-9-10" stroke="#5586e9" stroke-width="2"/></g>
+</defs>
+<circle cx="322" cy="125" r="112" fill="#e7efff"/>
+<path d="M32 209h495M54 218h103m230 0h110M126 52h60m194 12h92M72 88h47" stroke="#a9c4f8" stroke-width="2" stroke-linecap="round"/>
+<g stroke="#5786df" stroke-width="2" stroke-linejoin="round">
+<path fill="#fff" d="M98 209v-98h366v98z"/><path fill="url(#windows)" d="M110 116h342v70H110z" stroke="none"/>
+<path fill="#fff" d="M185 208V54h191v154z"/><path fill="url(#windows)" d="M195 86h170v100H195z" stroke="none"/>
+<path fill="#e7efff" d="M173 54h215v8H173zM90 106h95v6H90zm286 0h96v6h-96z"/>
+<path fill="#fff" d="M246 208V37h69v171z"/><path fill="#2563eb" stroke="none" d="M256 86h49v99h-49z"/>
+<path d="M280 86v99m-24-72h49m-49 27h49" stroke="#9fbcff"/>
+<path fill="#fff" d="M221 179h119v9H221zM230 188h100v20H230z"/><path fill="#b3ccff" d="M254 188h52v20h-52z"/><path d="M280 188v20"/>
+</g><text x="280" y="73" fill="#2563eb" font-family="Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle">UIT</text>
+<use href="#tree" x="87" y="192"/><use href="#tree" x="146" y="192"/><use href="#tree" x="416" y="192"/><use href="#tree" x="481" y="192"/>
+<path d="M76 57q6-2 10 4 4-6 10-4m311-28q7-2 12 5 5-7 12-5" stroke="#739bec" stroke-width="2" stroke-linecap="round"/>
+</svg>
