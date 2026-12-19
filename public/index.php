@@ -14,7 +14,7 @@ try {
     $user=\Models\User::current();
     if (!$user && !in_array($route,['login','register'])) { header('Location: '.url('login')); exit; }
     if ($user && in_array($route,['login','register',''])) { header('Location: '.url($user['role']==='ADMIN'?'dashboard':'reports')); exit; }
-    $allowed=['STUDENT'=>['reports','new','detail','account','media'],'TECH_STAFF'=>['reports','detail','account','media'],'ADMIN'=>['dashboard','reports','detail','manage','account','media']];
+    $allowed=['STUDENT'=>['reports','new','detail','account','media','confirmations'],'TECH_STAFF'=>['reports','detail','account','media'],'ADMIN'=>['dashboard','reports','detail','manage','account','media']];
     if ($user && !in_array($route,$allowed[$user['role']],true)) fail('Trang không tồn tại hoặc bạn không có quyền truy cập.',403);
     if (!$user) require ROOT.'/app/Views/auth.php';
     else { $page=$route; require ROOT.'/app/Views/layout.php'; }

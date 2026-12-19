@@ -12,6 +12,9 @@
   --accent: #2563eb;
   --hover: #1d4ed8;
   --tint: #edf3ff;
+  --duplicate-bg: #fffbeb;
+  --duplicate-border: #e7ce92;
+  --duplicate-text: #854d0e;
   --radius: 16px;
   --rail: 264px;
   --shadow: 0 8px 32px rgb(31 41 55 / 5%);
@@ -389,3 +392,102 @@ dialog::backdrop { background: rgb(31 41 55 / 35%) }
   *, input::file-selector-button { transition: none !important; animation: none !important }
   .btn, .pagination button, .image-grid img, .stat-link, .campus, button:active, input::file-selector-button { transform: none !important }
 }
+
+/* Duplicate warnings and view-only comparison groups */
+.duplicate-heading { margin-top: 20px }
+.duplicate-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 14px 0; background: var(--surface); overflow-wrap: anywhere }
+.duplicate-card p { margin: 10px 0 }
+.duplicate-card .btn { margin: 4px 0; max-width: 100% }
+.duplicate-group { padding: 22px; border-bottom: 1px solid var(--line) }
+.duplicate-group h2 { font-size: 19px }
+#duplicate-notice { margin-top: 16px }
+#duplicate-notice .action-stack { margin-top: 10px }
+@media(max-width:600px) { .duplicate-group { padding: 14px } .duplicate-card { padding: 14px } .duplicate-card .btn { width: 100% } }
+
+.filters :disabled { opacity: .55; cursor: not-allowed }
+
+/* Collapsible admin duplicate suggestions; amber indicates a possible match. */
+details.duplicate-group { margin: 18px; padding: 0; border: 1px solid var(--duplicate-border); border-radius: 18px; overflow: hidden; background: var(--surface) }
+.duplicate-summary { display: flex; gap: 14px; padding: 22px; cursor: pointer; list-style: none; background: var(--duplicate-bg); transition: var(--motion) }
+.duplicate-summary::-webkit-details-marker { display: none }
+.duplicate-summary:hover { background: #fef3d5 }
+.duplicate-summary:focus-visible { outline-offset: -4px; border-radius: 18px }
+.duplicate-warning-icon { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; background: #fef0c7; color: var(--duplicate-text) }
+.duplicate-summary-copy { display: grid; gap: 8px; flex: 1; min-width: 0 }
+.duplicate-summary-top { display: flex; align-items: center; flex-wrap: wrap; gap: 9px }
+.duplicate-suspect { color: var(--duplicate-text); font-size: 14px; font-weight: 700 }
+.duplicate-count { background: var(--surface); border: 1px solid var(--duplicate-border); border-radius: 999px; padding: 3px 11px; font-size: 12px; color: var(--duplicate-text); font-weight: 600 }
+.duplicate-summary-location { color: var(--muted); font-size: 13px; overflow-wrap: anywhere }
+.duplicate-summary-title { color: var(--ink); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere }
+.duplicate-expand-label { font-size: 12px; color: var(--muted) }
+.duplicate-chevron { align-self: center; color: var(--duplicate-text); transition: var(--motion) }
+.duplicate-group[open] > summary .duplicate-chevron { transform: rotate(90deg) }
+.duplicate-group:not([open]) .when-open, .duplicate-group[open] .when-closed { display: none }
+.duplicate-group[open] > summary { border-bottom: 1px solid var(--duplicate-border) }
+.duplicate-group-body { padding: 22px }
+.duplicate-group-body > label { margin-bottom: 16px }
+@media(max-width:600px) {
+  details.duplicate-group { margin: 12px; border-radius: 16px }
+  .duplicate-summary { gap: 10px; padding: 16px 12px }
+  .duplicate-warning-icon { width: 30px; height: 30px; border-radius: 10px }
+  .duplicate-group-body { padding: 14px }
+  .duplicate-suspect { font-size: 13px }
+}
+
+.group-approval-action { display: flex; align-items: center; gap: 20px; padding: 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--tint); margin-bottom: 20px }
+.group-approval-action > div { flex: 1; min-width: 0 }
+.group-approval-action p { font-size: 13px; color: var(--muted); margin: 6px 0 0 }
+.group-approval-action .btn { flex-shrink: 0 }
+.group-approval-confirm { background: var(--canvas); padding: 16px; border-radius: var(--radius); margin-bottom: 18px }
+.group-approval-confirm p:last-child { margin-bottom: 0 }
+@media(max-width:900px) { .group-approval-action { flex-direction: column; align-items: stretch } }
+
+.repair-rating { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
+.repair-rating legend { font-weight: 600; margin-bottom: .5rem; }
+.repair-rating button { background: transparent; color: #64748b; border: 0; border-radius: 12px; width: min(44px, 13vw); height: 46px; padding: 0; font-size: 1.8rem; cursor: pointer; }
+.repair-rating button.filled, .repair-rating button:hover { color: var(--primary, #2563eb); background: #eff6ff; }
+.repair-rating output { display: block; margin-top: .5rem; font-size: .875rem; }
+
+.timeline li:last-child { border-left-color:transparent; padding-bottom:0 }
+.rating-summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:16px 0; padding:14px 18px; background:#eff6ff; border-radius:16px; font-size:14px }
+.rating-summary span { color:var(--accent); font-size:22px; letter-spacing:2px; white-space:nowrap }
+.repair-rating .clear-rating { color:var(--accent); width:auto; padding:0 12px; font-size:14px; text-decoration:underline }
+.repair-rating .clear-rating[hidden] { display:none }
+
+.technician-ratings { margin:16px 0 0; padding:0; list-style:none }
+.technician-ratings li { display:grid; grid-template-columns:minmax(0,1fr) minmax(100px,auto); gap:14px; align-items:center; padding:16px 0; border-top:1px solid var(--line); font-size:14px; overflow-wrap:anywhere }
+.technician-ratings li > div:last-child { text-align:right; max-width:130px }
+.technician-ratings small { display:block; margin-top:4px; color:var(--muted); font-size:13px }
+.technician-ratings .rating-inline, td .rating-inline { color:var(--accent); font-weight:700 }
+
+/* Notification inbox */
+#bell { position:relative; display:grid; place-items:center; width:44px; height:44px; flex:none; color:var(--ink); border:none; border-radius:14px; background:var(--canvas) }
+#bell:hover, #bell[aria-expanded=true] { background:#eff6ff; color:var(--accent) }
+#bell-count { position:absolute; right:-4px; top:-5px; min-width:22px; padding:2px 5px; background:var(--accent); color:white; font-size:11px; line-height:16px; font-weight:700; border-radius:99px; border:2px solid white }
+#inbox:not([hidden]) { display:flex; flex-direction:column }
+#inbox { position:absolute; z-index:60; top:70px; right:clamp(10px,3vw,48px); width:min(430px,calc(100vw - 24px)); max-height:calc(100dvh - 86px); box-shadow:0 18px 48px rgba(31,41,55,.14) }
+.inbox-head { display:flex; align-items:center; gap:6px; padding:12px 12px 0 20px }
+.inbox-head h2 { font-size:17px; margin:0 auto 0 0 }
+#inbox button { color:var(--accent); background:transparent; border:0; border-radius:12px; font-weight:600; font-size:12px; min-height:40px; padding:6px 10px }
+#inbox button:hover { background:var(--canvas) }
+#inbox button:disabled { cursor:default }
+#inbox #close-inbox { font-size:21px; color:var(--muted); min-width:38px }
+#inbox-status { font-size:12px; color:var(--muted); margin:0; padding:2px 20px 12px }
+#inbox-list { overflow-y:auto; overscroll-behavior:contain }
+.notice-row { position:relative; display:grid; gap:4px; padding:14px 20px 14px 32px; color:var(--ink); border-top:1px solid var(--line); font-size:13px; line-height:1.55; overflow-wrap:anywhere }
+.notice-row strong { font-size:14px }
+.notice-row small { font-size:12px; color:var(--muted) }
+.notice-row.unread { background:#f5f9ff }
+.notice-row.unread::before { content:''; position:absolute; left:14px; top:22px; width:8px; height:8px; background:var(--accent); border-radius:50% }
+.notice-row:hover, .notice-row:focus-visible { background:#eaf2ff }
+.notice-alert { color:var(--accent); font-size:12px; padding-right:6px }
+.inbox-footer { text-align:center; font-size:13px }
+.inbox-footer:has(button:not([hidden])) { border-top:1px solid var(--line) }
+@media(max-width:480px) {
+  .user-menu .avatar { display:none }
+  .user-menu strong { max-width:23vw }
+  .inbox-head { padding-left:14px; gap:0 }
+  .inbox-head h2 { font-size:15px }
+  #inbox #read-all { padding-inline:3px }
+}
+@media(max-width:360px) { .user-menu .avatar + div { display:none } }

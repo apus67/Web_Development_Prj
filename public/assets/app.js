@@ -4,8 +4,8 @@ const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (r, p={}) => './index.php?' + new URLSearchParams({r,...p});
 const role = document.body.dataset.role;
-const labels = {OPEN_WORK:'Đã giao / đang xử lý',PENDING:'Chờ duyệt',APPROVED:'Đã duyệt',REJECTED:'Từ chối',CANCELLED:'Đã hủy',PENDING_ASSIGNMENT:'Chờ phân công',ASSIGNED:'Đã phân công',IN_PROGRESS:'Đang xử lý',RESOLVED:'Đã hoàn tất',CRITICAL:'Khẩn cấp',HIGH:'Cao',MEDIUM:'Trung bình',LOW:'Thấp',UNSET:'Chưa xác định',CREATED:'Tạo mới',REASSIGNED:'Phân công lại',ACCEPTED:'Tiếp nhận'};
-const color = v => ['RESOLVED','APPROVED','LOW'].includes(v)?'green':['CRITICAL','REJECTED','HIGH'].includes(v)?'red':['PENDING','PENDING_ASSIGNMENT','MEDIUM'].includes(v)?'orange':v==='CANCELLED'?'gray':'blue';
+const labels = {DUPLICATE:'Đã gộp trùng',GROUPED_AS_DUPLICATE:'Gắn báo cáo trùng',OPEN_WORK:'Đã giao / đang xử lý',PENDING:'Chờ duyệt',APPROVED:'Đã duyệt',REJECTED:'Từ chối',CANCELLED:'Đã hủy',PENDING_ASSIGNMENT:'Chờ phân công',ASSIGNED:'Đã phân công',IN_PROGRESS:'Đang xử lý',RESOLVED:'Đã sửa',CLOSED:'Đã hoàn thành',REPAIR_CONFIRMED:'Sinh viên xác nhận hoàn thành',REOPENED:'Yêu cầu sửa lại',REVIEW_REQUIRED:'Cần admin xem xét',FORCE_CLOSED:'Admin đóng sự cố',AUTO_CLOSED:'Tự đóng do hết hạn',CRITICAL:'Khẩn cấp',HIGH:'Cao',MEDIUM:'Trung bình',LOW:'Thấp',UNSET:'Chưa xác định',CREATED:'Tạo mới',REASSIGNED:'Phân công lại',ACCEPTED:'Tiếp nhận'};
+const color = v => ['CLOSED','APPROVED','LOW'].includes(v)?'green':['CRITICAL','REJECTED','HIGH'].includes(v)?'red':['PENDING','PENDING_ASSIGNMENT','MEDIUM'].includes(v)?'orange':v==='CANCELLED'?'gray':'blue';
 const badge = v => `<span class="badge ${color(v)}">${esc(labels[v] || v || 'Chưa xác định')}</span>`;
 const date = v => v ? new Date(v.replace(' ','T')).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
 const formData = form => Object.fromEntries(new FormData(form));
@@ -74,7 +74,7 @@ $$('[data-logout]').forEach(b=>b.onclick=async()=>{try{const r=await api('logout
 const auth=$('[data-auth]');if(auth)auth.onsubmit=e=>{e.preventDefault();submit(auth,async()=>{const r=await api(auth.dataset.auth,formData(auth));location.href=r.redirect;});};
 let master;const getMaster=async(refresh=false)=>!refresh&&master || (master=await api('master'));
 const queryParams=new URLSearchParams(location.search);
-let listPage=1,view=role==='ADMIN'?(queryParams.get('view')||'pending'):'all',listRequest=0;
+let listPage=1,view=role==='ADMIN'?(queryParams.get('view')||'groups'):'all',listRequest=0;
 const reportContext=Object.fromEntries(['from','to','scope','category_id','location_id','urgency'].filter(k=>queryParams.has(k)).map(k=>[k,queryParams.get(k)]));
 function pager(data) { return `<div class="pagination"><span>${data.total} kết quả · Trang ${data.page}/${Math.max(1,data.totalPages)}</span><div><button data-page="${data.page-1}" ${data.page<=1?'disabled':''}>Trước</button> <button data-page="${data.page+1}" ${data.page>=data.totalPages?'disabled':''}>Sau</button></div></div>`; }
 // Reuse the table headings as field labels in the narrow card layout.
@@ -87,19 +87,22 @@ function labelRows(container) {
   }
 }
 async function loadReports() {
+  $('#search').disabled=false;$('#filter-status').disabled=false;
+  if (view === 'groups' && role === 'ADMIN') return window.UitDuplicates.groups();
   const request=++listRequest;
   try {
     const data=await apiQuery('reports',{...reportContext,page:listPage,view,building_id:$('#filter-building').value,floor_id:$('#filter-floor').value,status:$('#filter-status').value,search:$('#search').value});
     if(request!==listRequest)return;
     listPage=data.page;
-    $('#report-list').innerHTML=data.items.length?`<div class="table-scroll"><table><thead><tr><th>Báo cáo / sự cố</th><th>Vị trí</th><th>Mức độ</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody>${data.items.map(r=>`<tr><td><strong>${esc(r.title)}</strong><small>#BC${String(r.id).padStart(4,'0')} · ${esc(r.category_name)}</small></td><td>${esc(r.location_name)}<small>${esc(r.building_name)} · ${esc(r.floor_name || 'Không phân tầng')}</small></td><td>${badge(r.incident_urgency || r.urgency)}</td><td>${badge(r.incident_status || r.status)}${r.assignee_name?`<small>${esc(r.assignee_name)}</small>`:''}</td><td><small>${date(r.created_at)}</small></td><td><a class="table-link" href="${link('detail',{id:r.id})}">Xem chi tiết</a></td></tr>`).join('')}</tbody></table></div>${pager(data)}`:empty('Chưa có báo cáo trong danh sách này','Báo cáo phù hợp với bộ lọc sẽ xuất hiện tại đây.');
+    $('#report-list').innerHTML=data.items.length?`<div class="table-scroll"><table><thead><tr><th>Báo cáo / sự cố</th><th>Vị trí</th><th>Mức độ</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody>${data.items.map(r=>`<tr><td><strong>${esc(r.title)}</strong>${r.duplicate_of_report_id?'<small>Đã gộp theo BC'+String(r.duplicate_of_report_id).padStart(4,'0')+'</small>':''}<small>#BC${String(r.id).padStart(4,'0')} · ${esc(r.category_name)}</small></td><td>${esc(r.location_name)}<small>${esc(r.building_name)} · ${esc(r.floor_name || 'Không phân tầng')}</small></td><td>${badge(r.incident_urgency || r.urgency)}</td><td>${badge(r.incident_status || r.status)}${reviewHint(r,true)}${r.assignee_name?`<small>${esc(r.assignee_name)}</small>`:''}</td><td><small>${date(r.created_at)}</small></td><td><a class="table-link" href="${link('detail',{id:r.id})}">Xem chi tiết</a></td></tr>`).join('')}</tbody></table></div>${pager(data)}`:empty('Chưa có báo cáo trong danh sách này','Báo cáo phù hợp với bộ lọc sẽ xuất hiện tại đây.');
     labelRows('#report-list');
     $$('[data-page]',$('#report-list')).forEach(b=>b.onclick=()=>{listPage=Number(b.dataset.page);loadReports();});
   } catch(e){$('#report-list').innerHTML=empty('Không tải được danh sách',e.message);}
 }
 async function initReports() {
   const m=await getMaster();$('#filter-building').innerHTML='<option value="">Tất cả tòa nhà</option>'+options(m.buildings);
-  const statuses=role==='TECH_STAFF'?['ASSIGNED','IN_PROGRESS','RESOLVED']:['PENDING','APPROVED','REJECTED','CANCELLED','PENDING_ASSIGNMENT','ASSIGNED','IN_PROGRESS','RESOLVED','OPEN_WORK'];
+  const statuses=role==='TECH_STAFF'?['ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED']:['PENDING','APPROVED','REJECTED','CANCELLED','DUPLICATE','PENDING_ASSIGNMENT','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED','OPEN_WORK'];
+  if(role==='ADMIN')statuses.push('REVIEW_REQUIRED');
   $('#filter-status').innerHTML='<option value="">Tất cả trạng thái</option>'+statuses.map(v=>`<option value="${v}">${labels[v]}</option>`).join('');
   $('#filter-building').onchange=()=>{$('#filter-floor').innerHTML='<option value="">Tất cả tầng</option>'+options(m.floors.filter(f=>String(f.building_id)===$('#filter-building').value));listPage=1;loadReports();};
   ['#filter-floor','#filter-status'].forEach(s=>$(s).onchange=()=>{listPage=1;loadReports();});
@@ -125,34 +128,114 @@ async function initNew() {
   function rooms(){const b=$('#building').value,f=$('#floor').value;$('#location').innerHTML='<option value="">Chọn phòng</option>'+options(m.locations.filter(l=>String(l.building_id)===b&&(f===''||String(l.floor_id)===f)));}
   $('#building').onchange=()=>{$('#floor').innerHTML='<option value="">Tất cả tầng</option>'+options(m.floors.filter(f=>String(f.building_id)===$('#building').value));rooms();};$('#floor').onchange=rooms;$('#building').onchange();
   const upload=setupUploader($('#report-images'),$('#report-previews'),3),form=$('#report-form');
-  form.onsubmit=e=>{e.preventDefault();submit(form,async()=>{if(upload.busy)throw new Error('Vui lòng đợi tải ảnh hoàn tất.');const r=await api('reports',{...formData(form),media_ids:upload.ids});location.href=link('detail',{id:r.id});});};
+  const duplicates = window.UitDuplicates?.attach(form);
+  form.onsubmit=e=>{e.preventDefault();submit(form,async()=>{if(upload.busy)throw new Error('Vui lòng đợi tải ảnh hoàn tất.');const r=await api('reports',{...formData(form),...(duplicates?.submission()||{}),media_ids:upload.ids});location.href=link('detail',{id:r.id});});};
 }
 function pictures(media=[]) {return `<div class="image-grid">${media.map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="Ảnh minh chứng"></a>`).join('')}</div>`;}
+function reviewHint(r,compact=false) {
+  if(compact && r.repair_rating)return `<small class="rating-inline">★ ${Number(r.repair_rating)}/5 sao</small>`;
+  if(r.incident_status!=='RESOLVED')return '';
+  const flagged=Number(r.needs_review);
+  if(compact)return flagged?'<small><strong>Cần admin xem xét</strong></small>':'<small>Chờ xác nhận</small>';
+  const message=flagged?'Sinh viên báo chưa xong. Sự cố sẽ không tự đóng. Admin cần xem xét để phân công lại hoặc đóng có lý do.':
+    (r.duplicate_of_report_id?'Chờ người gửi báo cáo đại diện xác nhận.':'Chờ sinh viên gửi báo cáo xác nhận.')+
+    ' Nếu không có phản hồi, sự cố sẽ tự đóng từ '+date(r.review_due_at)+'.';
+  return `<div class="filter-context"><strong>${flagged?'Cần admin xem xét':'Đã sửa · Chờ xác nhận'}</strong><p>${esc(message)}</p></div>`;
+}
+function ratingSummary(r) {
+  if (r.duplicate_of_report_id || r.incident_status!=='CLOSED') return '';
+  if (!r.histories.some(h=>h.action==='REPAIR_CONFIRMED')) return '';
+  const stars=Number(r.resolution?.rating);
+  const self=role==='STUDENT';
+  if (!stars) return `<p class="rating-summary">${self?'Bạn':'Sinh viên'} đã xác nhận hoàn thành và không chấm sao.</p>`;
+  return `<div class="rating-summary"><strong>${self?'Đánh giá của bạn':'Đánh giá của sinh viên'}</strong>
+    <span aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</span>
+    <strong>${stars}/5 sao</strong></div>`;
+}
+function activityTimeline(histories) {
+  const events=[...histories].sort((a,b)=>a.created_at.localeCompare(b.created_at)||Number(a.id)-Number(b.id));
+  return events.map(h=>{
+    const title=h.action==='CREATED'?(h.to_status==='PENDING'?'Gửi báo cáo':'Tạo sự cố'):(labels[h.action]||h.action);
+    return `<li><strong>${esc(title)}</strong><small>${esc(h.actor_name)} · ${date(h.created_at)}</small>${h.reason?`<p>${esc(h.reason)}</p>`:''}</li>`;
+  }).join('');
+}
+function repairHistory(r) {
+  return r.resolutions.map((z,i)=>`<div class="note-card">
+    <h3>Kết quả khắc phục · Lần ${r.resolutions.length-i}</h3>
+    <small>${esc(z.technician)} · ${date(z.resolved_at)}</small>
+    <p>${esc(z.resolution_note)}</p>${pictures(z.media)}
+    ${z.rating?`<strong>Đánh giá của sinh viên · ${Number(z.rating)}/5 ★</strong>`:''}
+    ${z.reopen_reason?`<strong>Phản hồi của sinh viên</strong><p>${esc(z.reopen_reason)}</p>${pictures(z.feedback_media)}`:''}
+  </div>`).join('');
+}
+function reviewDialog(action,r,finish) {
+  const path=`incidents/${r.incident_id}/${action}`;
+  const snapshot={resolution_id:r.resolution.id,needs_review:Number(r.needs_review)};
+  if(action==='confirm-repair'){
+    modal('Xác nhận hoàn thành',`<p>Bạn đã kiểm tra và sự cố đã được khắc phục? Sau khi xác nhận, sự cố sẽ đóng.</p>
+      <fieldset class="repair-rating"><legend>Đánh giá chất lượng sửa chữa (tùy chọn)</legend>
+      <input type="hidden" name="rating" value="">
+      ${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} sao" aria-pressed="false">★</button>`).join('')}
+      <output aria-live="polite">Chưa đánh giá</output><button type="button" class="clear-rating" hidden>Bỏ chọn</button></fieldset>${actions('Xác nhận hoàn thành')}`,
+      f=>finish(path,{...snapshot,...formData(f)}));
+    const field=$('.repair-rating input');
+    const stars=$$('[data-star]');
+    const clear=$('.clear-rating');
+    const selectRating=value=>{
+      field.value=value;
+      clear.hidden=!value;
+      stars.forEach(star=>{
+        star.setAttribute('aria-pressed',String(star.dataset.star===field.value));
+        star.classList.toggle('filled',Number(star.dataset.star)<=Number(field.value));
+      });
+      $('.repair-rating output').textContent=field.value?field.value+' / 5 sao':'Chưa đánh giá';
+    };
+    stars.forEach(b=>b.onclick=()=>selectRating(b.dataset.star));
+    clear.onclick=()=>selectRating('');
+    return;
+  }
+  const reopen=action==='reopen';
+  let upload;
+  const help=reopen?(Number(r.reopen_count)>=Number(r.reopen_limit)?'Bạn đã dùng hết lượt tự mở lại. Admin sẽ xem xét phản hồi này.':'Mô tả phần chưa được sửa để kỹ thuật viên kiểm tra lại.'):'Chỉ dùng trong trường hợp đặc biệt. Lý do sẽ được lưu trong lịch sử và hiển thị cho người báo cáo.';
+  modal(reopen?'Báo chưa xong':'Đóng cưỡng chế',`<p>${help}</p>
+    <label>Lý do (ít nhất 10 ký tự)<textarea name="reason" required minlength="10" maxlength="1000" rows="4"></textarea></label>
+    ${reopen?'<label>Ảnh minh chứng (tối đa 3 ảnh)<input id="feedback-images" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><div id="feedback-previews" class="image-grid"></div>':''}
+    ${actions(reopen?'Gửi phản hồi':'Xác nhận đóng')}`,f=>{
+      if(upload?.busy)throw new Error('Vui lòng đợi tải ảnh.');
+      return finish(path,{...snapshot,...formData(f),media_ids:upload?.ids||[]});
+    });
+  if(reopen)upload=setupUploader($('#feedback-images'),$('#feedback-previews'),3);
+}
 let detail,detailRequest=0;
 async function loadDetail() {
   const requestId=++detailRequest;const r=await api('reports/'+document.body.dataset.report);if(requestId!==detailRequest)return;detail=r;
   let controls='';
   if(role==='STUDENT'&&r.status==='PENDING')controls='<button class="btn danger" data-action="cancel">Hủy báo cáo</button>';
   if(role==='ADMIN'&&r.status==='PENDING')controls='<button class="btn primary" data-action="approve">Duyệt báo cáo</button><button class="btn danger" data-action="reject">Từ chối</button>';
-  if(role==='ADMIN'&&r.incident_id&&r.incident_status!=='RESOLVED')controls+=`<button class="btn primary" data-action="assign">${r.assignee_id?'Phân công lại':'Phân công kỹ thuật viên'}</button>`;
+  if(role==='ADMIN'&&r.incident_id&&!r.duplicate_of_report_id&&(!['RESOLVED','CLOSED'].includes(r.incident_status)||Number(r.needs_review)))controls+=`<button class="btn primary" data-action="assign">${r.assignee_id?'Phân công lại':'Phân công kỹ thuật viên'}</button>`;
   if(role==='TECH_STAFF'&&r.incident_status==='ASSIGNED')controls='<button class="btn primary" data-action="accept">Tiếp nhận công việc</button>';
-  if(role==='TECH_STAFF'&&r.incident_status==='IN_PROGRESS')controls='<button class="btn secondary" data-action="progress">Ghi tiến độ</button><button class="btn primary" data-action="resolve">Hoàn tất xử lý</button>';
-  $('#report-detail').innerHTML=`<div class="detail-grid"><div><article class="panel detail-panel"><div class="eyebrow">BÁO CÁO #BC${String(r.id).padStart(4,'0')}</div>${badge(r.incident_status||r.status)} <span>${badge(r.incident_urgency||r.urgency)}</span><h2>${esc(r.title)}</h2><p class="detail-description">${esc(r.description)}</p><dl class="detail-meta">${[['Vị trí',r.building_name+' · '+r.location_name],['Danh mục',r.category_name],['Người báo cáo',r.student_name],['Ngày gửi',date(r.created_at)],['Thời điểm phát hiện',date(r.observed_at)],['Phụ trách',r.assignee_name||'Chưa phân công'],['Phòng ban',r.department_name||'—'],['Hạn xử lý',date(r.deadline)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${pictures(r.media)}<div class="action-stack">${controls}</div></article><section class="panel detail-panel"><h2>Tiến độ xử lý</h2>${r.notes.length?r.notes.map(n=>`<div class="note-card"><p>${esc(n.content)}</p><small>${esc(n.author_name)} · ${date(n.created_at)}</small></div>`).join(''):'<p class="muted">Chưa có ghi chú tiến độ.</p>'}${r.resolution?`<div class="note-card"><h3>Kết quả khắc phục</h3><p>${esc(r.resolution.resolution_note)}</p><small>${date(r.resolution.resolved_at)}</small>${pictures(r.resolution.media)}</div>`:''}</section></div><aside><section class="panel detail-panel"><h2>Lịch sử hoạt động</h2><ul class="timeline">${r.histories.map(h=>`<li><strong>${esc(labels[h.action]||h.action)}</strong><small>${esc(h.actor_name)} · ${date(h.created_at)}</small>${h.reason?`<p>${esc(h.reason)}</p>`:''}</li>`).join('')}</ul></section></aside></div>`;
+  if(role==='TECH_STAFF'&&r.incident_status==='IN_PROGRESS')controls='<button class="btn secondary" data-action="progress">Ghi tiến độ</button><button class="btn primary" data-action="resolve">Báo đã sửa</button>';
+  if(r.incident_status==='RESOLVED'&&!r.duplicate_of_report_id){
+    if(role==='STUDENT'&&!Number(r.needs_review)) controls='<button class="btn primary" data-action="confirm-repair">Xác nhận hoàn thành</button><button class="btn secondary" data-action="reopen">Báo chưa xong</button>';
+    if(role==='ADMIN') controls+='<button class="btn danger" data-action="force-close">Đóng cưỡng chế</button>';
+  }
+  $('#report-detail').innerHTML=`<div class="detail-grid"><div><article class="panel detail-panel"><div class="eyebrow">BÁO CÁO #BC${String(r.id).padStart(4,'0')}</div>${badge(r.incident_status||r.status)} <span>${badge(r.incident_urgency||r.urgency)}</span><h2>${esc(r.title)}</h2>${ratingSummary(r)}${r.duplicate_of_report_id?'<div class="filter-context"><strong>Đã gộp trùng với BC'+String(r.duplicate_of_report_id).padStart(4,'0')+'</strong><p>Báo cáo này được xử lý chung. Trạng thái, người phụ trách, ghi chú tiến độ và kết quả bên dưới được đồng bộ từ sự cố đại diện. Nội dung và ảnh bạn đã gửi vẫn được giữ.</p>'+(role==='ADMIN'?'<a href="'+link('detail',{id:r.duplicate_of_report_id})+'">Mở báo cáo đại diện</a>':'')+'</div>':''}${r.grouped_report_count&&!r.duplicate_of_report_id?'<p class="hint">Đang xử lý chung với '+Number(r.grouped_report_count)+' báo cáo trùng.</p>':''}<p class="detail-description">${esc(r.description)}</p><dl class="detail-meta">${[['Vị trí',r.building_name+' · '+r.location_name],['Danh mục',r.category_name],['Người báo cáo',r.student_name],['Ngày gửi',date(r.created_at)],['Thời điểm phát hiện',window.UitDuplicates.period(r.observed_at)],['Phụ trách',r.assignee_name||'Chưa phân công'],['Phòng ban',r.department_name||'—'],['Hạn xử lý',date(r.deadline)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${pictures(r.media)}${reviewHint(r)}<div class="action-stack">${controls}</div></article><section class="panel detail-panel"><h2>Tiến độ xử lý</h2><p class="hint">Có ${Number(r.confirmation_count||0)} sinh viên khác xác nhận cùng gặp.${r.recurrence_of_incident_id?' Tái phát từ sự cố #'+Number(r.recurrence_of_incident_id)+'.':''}</p>${r.notes.length?r.notes.map(n=>`<div class="note-card"><p>${esc(n.content)}</p><small>${esc(n.author_name)} · ${date(n.created_at)}</small></div>`).join(''):'<p class="muted">Chưa có ghi chú tiến độ.</p>'}${repairHistory(r)}</section></div><aside><section class="panel detail-panel"><h2>Lịch sử hoạt động</h2><ol class="timeline">${activityTimeline(r.histories)}</ol></section></aside></div>`;
   $$('[data-action]').forEach(b=>b.onclick=()=>detailAction(b.dataset.action).catch(e=>toast(e.message)));
 }
 async function detailAction(action) {
-  const r=detail,m=await getMaster(true);const finish=async(path,data)=>{await api(path,data);master=null;$('#modal').close();toast('Đã cập nhật thành công.');await loadDetail();};
+  const r=detail,m=await getMaster(true);const finish=async(path,data)=>{await api(path,data);master=null;$('#modal').close();toast('Đã cập nhật thành công.');if(document.body.dataset.page==='reports')await loadReports();else await loadDetail();};
+  if(['confirm-repair','reopen','force-close'].includes(action))return reviewDialog(action,r,finish);
   if(action==='accept'){await api('incidents/'+r.incident_id+'/accept',{});toast('Đã tiếp nhận công việc.');return loadDetail();}
   if(['cancel','reject','progress'].includes(action)){
     const field=action==='progress'?'content':'reason';modal({cancel:'Hủy báo cáo',reject:'Từ chối báo cáo',progress:'Ghi chú tiến độ'}[action],`<label>${action==='progress'?'Nội dung tiến độ':'Lý do'}<textarea name="${field}" required minlength="${action==='cancel'?3:2}" maxlength="1000" rows="4"></textarea></label>${actions('Xác nhận')}`,f=>finish(action==='progress'?`incidents/${r.incident_id}/progress`:`reports/${r.id}/${action==='reject'?'review':'cancel'}`,{...formData(f),...(action==='reject'?{action:'REJECT'}:{})}));return;
   }
-  if(action==='approve') {modal('Duyệt báo cáo',`<label>Danh mục<select name="category_id">${options(m.categories,'id','name',r.category_id)}</select></label><label>Mức độ xác nhận<select name="urgency" required><option value="">Chọn mức độ</option>${['CRITICAL','HIGH','MEDIUM','LOW'].map(v=>`<option value="${v}" ${v===r.urgency?'selected':''}>${labels[v]}</option>`).join('')}</select></label><label>Ghi chú<textarea name="reason" maxlength="1000"></textarea></label>${actions('Duyệt & tạo sự cố')}`,f=>finish(`reports/${r.id}/review`,{...formData(f),action:'APPROVE'}));return;}
+  if(action==='approve') {modal('Duyệt báo cáo',`<p class="hint">Có ${Number(r.confirmation_count||0)} sinh viên khác xác nhận cùng gặp.</p><label>Danh mục<select name="category_id">${options(m.categories,'id','name',r.category_id)}</select></label><label>Mức độ xác nhận<select name="urgency" required><option value="">Chọn mức độ</option>${['CRITICAL','HIGH','MEDIUM','LOW'].map(v=>`<option value="${v}" ${v===r.urgency?'selected':''}>${labels[v]}</option>`).join('')}</select></label><label>Ghi chú<textarea name="reason" maxlength="1000"></textarea></label>${actions('Duyệt & tạo sự cố')}`,f=>finish(`reports/${r.id}/review`,{...formData(f),action:'APPROVE'}));return;}
   if(action==='assign') {
-    modal('Phân công kỹ thuật viên',`<label>Phòng ban<select name="department_id" id="assign-department" required><option value="">Chọn phòng ban</option>${options(m.departments,'id','name',r.department_id)}</select></label><label>Kỹ thuật viên<select name="assignee_id" id="assign-staff" required></select></label><p class="hint">Số công việc đang mở giúp cân đối khối lượng. Không giới hạn cứng số việc.</p><label>Hạn xử lý<input type="datetime-local" name="deadline" value="${esc(r.deadline?.replace(' ','T').slice(0,16)||'')}"></label><label>Ghi chú<textarea name="reason" maxlength="500"></textarea></label>${actions('Phân công')}`,f=>finish(`incidents/${r.incident_id}/assign`,formData(f)));
+    modal('Phân công kỹ thuật viên',`<label>Phòng ban<select name="department_id" id="assign-department" required><option value="">Chọn phòng ban</option>${options(m.departments,'id','name',r.department_id)}</select></label><label>Kỹ thuật viên<select name="assignee_id" id="assign-staff" required></select></label><p class="hint">Số công việc đang mở giúp cân đối khối lượng. Không giới hạn cứng số việc.</p><label>Hạn xử lý<input type="datetime-local" name="deadline" value="${esc(r.deadline?.replace(' ','T').slice(0,16)||'')}"></label><label>Ghi chú<textarea name="reason" maxlength="500"></textarea></label>${actions('Phân công')}`,f=>finish(`incidents/${r.incident_id}/assign`,{...formData(f),expected_status:r.incident_status,resolution_id:r.resolution?.id||0}));
     const update=()=>{$('#assign-staff').innerHTML='<option value="">Chọn kỹ thuật viên</option>'+m.staff.filter(s=>String(s.department_id)===$('#assign-department').value).map(s=>`<option value="${s.id}">${esc(s.full_name)} · ${s.workload} việc đang mở</option>`).join('');};$('#assign-department').onchange=update;update();return;
   }
   if(action==='resolve') {
-    let upload;modal('Hoàn tất xử lý',`<label>Kết quả khắc phục<textarea name="resolution_note" required minlength="5" maxlength="2000" rows="4"></textarea></label><label>Ảnh kết quả (tối đa 5 ảnh)<input id="resolve-images" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><div id="resolve-previews" class="image-grid"></div>${actions('Xác nhận hoàn tất')}`,async f=>{if(upload.busy)throw new Error('Vui lòng đợi tải ảnh.');await finish(`incidents/${r.incident_id}/resolve`,{...formData(f),media_ids:upload.ids});});upload=setupUploader($('#resolve-images'),$('#resolve-previews'),5);
+    let upload;modal('Báo đã sửa',`<label>Kết quả khắc phục<textarea name="resolution_note" required minlength="5" maxlength="2000" rows="4"></textarea></label><label>Ảnh kết quả (tối đa 5 ảnh)<input id="resolve-images" type="file" multiple accept="image/jpeg,image/png,image/webp"></label><div id="resolve-previews" class="image-grid"></div>${actions('Gửi kết quả sửa chữa')}`,async f=>{if(upload.busy)throw new Error('Vui lòng đợi tải ảnh.');await finish(`incidents/${r.incident_id}/resolve`,{...formData(f),media_ids:upload.ids});});upload=setupUploader($('#resolve-images'),$('#resolve-previews'),5);
   }
 }
 let records=[],managePage=1;
@@ -182,3 +265,5 @@ async function editRecord(record={}) {
 async function loadMedia(){const rows=await api('media');$('#media-list').innerHTML=rows.length?rows.map(r=>`<figure><a href="${esc(r.url)}" target="_blank" rel="noopener"><img src="${esc(r.url)}" alt="Ảnh tạm"></a><button data-remove-media="${r.id}">Xóa ảnh</button></figure>`).join(''):empty('Chưa có ảnh tạm');$$('[data-remove-media]').forEach(b=>b.onclick=async()=>{try{await api(`media/${b.dataset.removeMedia}/delete`,{});await loadMedia();}catch(e){toast(e.message);}});}
 async function init(){switch(document.body.dataset.page){case'reports':await initReports();break;case'new':await initNew();break;case'detail':await loadDetail(); { const refresh=()=>{if(!document.hidden&&!$('#modal').open)loadDetail().catch(e=>toast(e.message));}; window.addEventListener('focus',refresh); setInterval(refresh,15000); } break;case'dashboard':await initDashboard();break;case'manage':await loadManage();$('#create-record').onclick=()=>editRecord().catch(e=>toast(e.message));$('#manage-search').oninput=$('#manage-active').onchange=()=>{managePage=1;renderManage();};break;case'media':await loadMedia();$('#library-upload').onchange=async e=>{if(!e.target.files[0])return;const fd=new FormData();fd.append('image',e.target.files[0]);e.target.disabled=true;try{await api('upload',fd);await loadMedia();}catch(err){toast(err.message);}finally{e.target.disabled=false;e.target.value='';}};}}
 init().catch(e=>toast(e.message));
+
+if(document.body.dataset.page==='confirmations')window.UitDuplicates.mine();
