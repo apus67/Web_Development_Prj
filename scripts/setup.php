@@ -9,6 +9,12 @@ $admin=new PDO('mysql:host='.env('DB_HOST','127.0.0.1').';port='.env('DB_PORT','
 $admin->exec("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 $admin->exec("USE `$dbName`");
 $admin->exec(file_get_contents(ROOT.'/database/schema.sql'));
+require __DIR__.'/duplicate-schema.php';
+upgradeDuplicates($admin);
+require __DIR__.'/group-approval-schema.php';
+upgradeGroupApproval($admin);
+require __DIR__.'/repair-review-schema.php';
+upgradeRepairReview($admin);
 $dbUser=env('DB_USER');$dbPassword=env('DB_PASSWORD');
 if ($dbUser!=='root') {
     $account=$admin->quote($dbUser)."@'127.0.0.1'";

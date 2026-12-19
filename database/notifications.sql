@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS notifications (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ actor_id INT NULL,
+ report_id INT NULL,
+ incident_id INT NULL,
+ event_key VARCHAR(120) NOT NULL,
+ type VARCHAR(40) NOT NULL,
+ title VARCHAR(160) NOT NULL,
+ message TEXT NOT NULL,
+ priority ENUM('NORMAL','IMPORTANT','URGENT') NOT NULL DEFAULT 'NORMAL',
+ target ENUM('detail','groups','reports','confirmations') NOT NULL,
+ read_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY notification_once (user_id,event_key),
+ KEY inbox (user_id,id),
+ KEY unread (user_id,read_at,id),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(actor_id) REFERENCES users(id) ON DELETE SET NULL,
+ FOREIGN KEY(report_id) REFERENCES incident_reports(id) ON DELETE CASCADE,
+ FOREIGN KEY(incident_id) REFERENCES incidents(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
