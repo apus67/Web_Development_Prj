@@ -4,6 +4,7 @@ use Core\Database as DB;
 use Models\User;
 use Models\Report;
 use Services\Workflow;
+use Services\Notifications;
 class ApiController {
     public function run(string $route): mixed {
         $method=$_SERVER['REQUEST_METHOD'];
@@ -29,6 +30,36 @@ class ApiController {
             return ['redirect'=>url($u['role']==='ADMIN'?'dashboard':'reports')];
         }
         $u=User::requireRole();
+        if ($method==='GET' && $route==='notifications') {
+            session_write_close();
+            Notifications::reminders();
+            $data=Notifications::inbox($u,(int)($_GET['page']??1));
+            if ($u['role']==='ADMIN' && env('AI_DUPLICATES_ENABLED','true')!=='false') {
+                $pending=DB::one("SELECT MAX(id) latest,COUNT(*) total FROM incident_reports WHERE status='PENDING'");
+                if ($pending['total']>1) $data['pending_version']=$pending['latest'].'-'.$pending['total'];
+            }
+            return $data;
+        }
+        if ($method==='POST' && $route==='notifications/scan') {
+            User::requireRole(['ADMIN']);
+            session_write_close();
+            $result=(new \Services\Duplicates())->groups($u,[],true);
+            return ['availability'=>$result['availability']];
+        }
+        if ($method==='POST' && $route==='notifications/read-all') {
+            Notifications::readAll($u['id'],(int)($d['through']??0));
+            return [];
+        }
+        if ($method==='POST' && preg_match('~^notifications/([0-9]+)/read$~',$route,$m)) {
+            Notifications::read($u['id'],(int)$m[1]);
+            return [];
+        }
+        if ($method==='GET' && preg_match('~^(reports(/[0-9]+)?|stats|confirmations)$~',$route)) \Services\RepairReview::expire();
+        if ($method==='POST' && preg_match('~^incidents/(\d+)/(confirm-repair|reopen|force-close)$~',$route,$m)) {
+            User::requireRole([$m[2]==='force-close'?'ADMIN':'STUDENT']);
+            \Services\RepairReview::decide($u,(int)$m[1],$m[2],$d);
+            return [];
+        }
         if ($route==='master' && $method==='GET') return [
             'buildings'=>DB::all('SELECT * FROM buildings WHERE is_active=1 ORDER BY name'),
             'floors'=>DB::all('SELECT * FROM floors WHERE is_active=1 ORDER BY id'),
@@ -37,6 +68,11 @@ class ApiController {
             'departments'=>DB::all('SELECT * FROM departments WHERE is_active=1 ORDER BY name'),
             'staff'=>$u['role']==='ADMIN'?DB::all("SELECT u.id,u.full_name,u.department_id,COUNT(i.id) workload FROM users u LEFT JOIN incident_assignments a ON a.assignee_id=u.id AND a.is_current=1 LEFT JOIN incidents i ON i.id=a.incident_id AND i.status IN ('ASSIGNED','IN_PROGRESS') WHERE u.role='TECH_STAFF' AND u.is_active=1 GROUP BY u.id,u.full_name,u.department_id ORDER BY workload,u.full_name"):[],
         ];
+        if ($route==='duplicates/approve-group' && $method==='POST') { User::requireRole(['ADMIN']); return (new \Services\GroupApproval())->approve($u,$d); }
+        if ($route==='duplicates/check' && $method==='POST') { User::requireRole(['STUDENT']); session_write_close(); return (new \Services\Duplicates())->check($u,$d); }
+        if ($route==='duplicates/groups' && $method==='GET') { User::requireRole(['ADMIN']); session_write_close(); return (new \Services\Duplicates())->groups($u,$_GET); }
+        if ($route==='confirmations' && $method==='GET') { User::requireRole(['STUDENT']); return (new \Services\Duplicates())->mine($u,$_GET); }
+        if (preg_match('~^reports/(\d+)/confirm$~',$route,$m) && $method==='POST') { User::requireRole(['STUDENT']); return (new \Services\Duplicates())->confirm($u,(int)$m[1],$d); }
         if ($route==='reports' && $method==='GET') return Report::listing($u,$_GET);
         if ($route==='reports' && $method==='POST') { User::requireRole(['STUDENT']); return ['id'=>Workflow::create($u,$d)]; }
         if (preg_match('~^reports/(\d+)(?:/(cancel|review))?$~',$route,$m)) {
@@ -52,7 +88,7 @@ class ApiController {
         }
         if ($route==='stats' && $method==='GET') { User::requireRole(['ADMIN']); return (new \Services\Statistics())->get($_GET); }
         if ($route==='upload' && $method==='POST') return (new \Services\Cloudinary())->upload($u);
-        if ($route==='media' && $method==='GET') return DB::all('SELECT id,url,created_at FROM media WHERE user_id=? AND report_id IS NULL AND resolution_id IS NULL ORDER BY id DESC',[$u['id']]);
+        if ($route==='media' && $method==='GET') return DB::all('SELECT id,url,created_at FROM media WHERE user_id=? AND report_id IS NULL AND resolution_id IS NULL AND feedback_resolution_id IS NULL ORDER BY id DESC',[$u['id']]);
         if (preg_match('~^media/(\d+)/delete$~',$route,$m) && $method==='POST') { (new \Services\Cloudinary())->delete($u,(int)$m[1]); return []; }
         if (preg_match('~^manage/(students|staff|categories|departments)(?:/(\d+))?$~',$route,$m)) { User::requireRole(['ADMIN']); return (new \Services\Administration())->handle($m[1],(int)($m[2]??0),$method,$d); }
         fail('Không tìm thấy API.',404);

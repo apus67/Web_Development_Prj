@@ -2,13 +2,13 @@
 namespace Models;
 use Core\Database as DB;
 class Report {
-    public const SELECT="SELECT r.*,u.full_name student_name,u.email student_email,b.name building_name,l.name location_name,l.floor_id,f.name floor_name,c.name category_name,i.id incident_id,i.status incident_status,i.deadline,i.urgency incident_urgency,a.assignee_id,a.department_id,s.full_name assignee_name,d.name department_name FROM incident_reports r JOIN users u ON u.id=r.student_id JOIN buildings b ON b.id=r.building_id JOIN locations l ON l.id=r.location_id LEFT JOIN floors f ON f.id=l.floor_id JOIN categories c ON c.id=r.category_id LEFT JOIN incidents i ON i.report_id=r.id LEFT JOIN incident_assignments a ON a.incident_id=i.id AND a.is_current=1 LEFT JOIN users s ON s.id=a.assignee_id LEFT JOIN departments d ON d.id=a.department_id";
+    public const SELECT="SELECT r.*,u.full_name student_name,u.email student_email,b.name building_name,l.name location_name,l.floor_id,f.name floor_name,c.name category_name,i.id incident_id,i.status incident_status,CASE WHEN i.status='CLOSED' AND r.duplicate_of_report_id IS NULL THEN (SELECT z.rating FROM incident_resolutions z WHERE z.incident_id=i.id ORDER BY z.id DESC LIMIT 1) END repair_rating,i.needs_review,i.review_due_at,i.reopen_count,i.deadline,i.urgency incident_urgency,a.assignee_id,a.department_id,s.full_name assignee_name,d.name department_name FROM incident_reports r JOIN users u ON u.id=r.student_id JOIN buildings b ON b.id=r.building_id JOIN locations l ON l.id=r.location_id LEFT JOIN floors f ON f.id=l.floor_id JOIN categories c ON c.id=r.category_id LEFT JOIN incidents i ON i.report_id=COALESCE(r.duplicate_of_report_id,r.id) LEFT JOIN incident_assignments a ON a.incident_id=i.id AND a.is_current=1 LEFT JOIN users s ON s.id=a.assignee_id LEFT JOIN departments d ON d.id=a.department_id";
     public static function listing(array $u,array $q): array {
         $where=['1=1']; $args=[];
         if ($u['role']==='STUDENT') { $where[]='r.student_id=?'; $args[]=$u['id']; }
-        if ($u['role']==='TECH_STAFF') { if (!$u['department_id']) fail('Chưa được gán phòng ban.',403); $where[]='a.assignee_id=?'; $args[]=$u['id']; }
+        if ($u['role']==='TECH_STAFF') { if (!$u['department_id']) fail('Chưa được gán phòng ban.',403); $where[]='a.assignee_id=?'; $where[]='r.duplicate_of_report_id IS NULL'; $args[]=$u['id']; }
         if (($q['view']??'')==='pending') $where[]="r.status='PENDING'";
-        if (($q['view']??'')==='incidents') $where[]='i.id IS NOT NULL';
+        if (($q['view']??'')==='incidents') { $where[]='i.id IS NOT NULL'; $where[]='r.duplicate_of_report_id IS NULL'; }
         foreach (['building_id'=>'r.building_id','floor_id'=>'l.floor_id','category_id'=>'r.category_id','location_id'=>'r.location_id'] as $key=>$col) if (!empty($q[$key])) { $where[]="$col=?"; $args[]=(int)$q[$key]; }
         if (($q['scope']??'')==='approved') $where[]="r.status='APPROVED'";
         if (($q['scope']??'')==='active') $where[]="r.status IN ('PENDING','APPROVED')";
@@ -19,8 +19,13 @@ class Report {
         }
         if (!empty($q['urgency'])) { if ($q['urgency']==='UNSET') $where[]='r.urgency IS NULL'; else { $where[]='r.urgency=?';$args[]=$q['urgency']; } }
         if (!empty($q['status'])) {
-            if ($q['status']==='OPEN_WORK') $where[]="i.status IN ('ASSIGNED','IN_PROGRESS')";
-            else { $where[]=in_array($q['status'],['PENDING','APPROVED','REJECTED','CANCELLED'],true)?'r.status=?':'i.status=?'; $args[]=$q['status']; }
+            if ($q['status']==='REVIEW_REQUIRED') $where[]='i.needs_review=1 AND r.duplicate_of_report_id IS NULL';
+            elseif ($q['status']==='OPEN_WORK') { $where[]="i.status IN ('ASSIGNED','IN_PROGRESS')"; if($u['role']==='ADMIN')$where[]='r.duplicate_of_report_id IS NULL'; }
+            else {
+                $reportStatus=in_array($q['status'],['PENDING','APPROVED','REJECTED','CANCELLED','DUPLICATE'],true);
+                $where[]=$reportStatus?'r.status=?':'i.status=?'; $args[]=$q['status'];
+                if(!$reportStatus && $u['role']==='ADMIN')$where[]='r.duplicate_of_report_id IS NULL';
+            }
         }
         if (!empty($q['search'])) { $where[]='(r.title LIKE ? OR l.name LIKE ?)'; $args[]='%'.$q['search'].'%'; $args[]='%'.$q['search'].'%'; }
         $base=self::SELECT.' WHERE '.implode(' AND ',$where);
@@ -33,11 +38,23 @@ class Report {
         $r=DB::one(self::SELECT.' WHERE r.id=?',[$id]);
         if (!$r) fail('Không tìm thấy báo cáo.',404);
         if (($u['role']==='STUDENT' && (int)$r['student_id']!==(int)$u['id']) || ($u['role']==='TECH_STAFF' && (int)$r['assignee_id']!==(int)$u['id'])) fail('Không có quyền xem báo cáo.',403);
+        $r['grouped_report_count']=(int)DB::one('SELECT COUNT(*) n FROM incident_reports WHERE duplicate_of_report_id=?',[$r['duplicate_of_report_id']??$r['id']])['n'];
+        $r['confirmation_count']=(int)DB::one('SELECT COUNT(*) n FROM report_confirmations WHERE report_id=?',[$id])['n'];
         $r['media']=DB::all('SELECT id,url FROM media WHERE report_id=?',[$id]);
-        $r['histories']=DB::all('SELECT h.*,u.full_name actor_name FROM histories h JOIN users u ON u.id=h.actor_id WHERE report_id=? ORDER BY h.id DESC',[$id]);
+        $r['histories']=DB::all("SELECT h.*,COALESCE(u.full_name,'Hệ thống') actor_name FROM histories h LEFT JOIN users u ON u.id=h.actor_id WHERE report_id=? ORDER BY h.id DESC",[$id]);
         $r['notes']=DB::all('SELECT n.*,u.full_name author_name FROM incident_progress_notes n JOIN users u ON u.id=n.author_id WHERE incident_id=? ORDER BY n.id DESC',[$r['incident_id']??0]);
-        $r['resolution']=DB::one('SELECT * FROM incident_resolutions WHERE incident_id=? ORDER BY id DESC LIMIT 1',[$r['incident_id']??0]);
-        if ($r['resolution']) $r['resolution']['media']=DB::all('SELECT id,url FROM media WHERE resolution_id=?',[$r['resolution']['id']]);
+        $r['resolutions']=DB::all('SELECT z.*,u.full_name technician FROM incident_resolutions z JOIN users u ON u.id=z.resolved_by_id WHERE z.incident_id=? ORDER BY z.id DESC',[$r['incident_id']??0]);
+        foreach ($r['resolutions'] as &$repair) {
+            $repair['media']=DB::all('SELECT id,url FROM media WHERE resolution_id=?',[$repair['id']]);
+            if ($r['duplicate_of_report_id']) {
+                unset($repair['reopen_reason'],$repair['rating']);
+            } else {
+                $repair['feedback_media']=DB::all('SELECT id,url FROM media WHERE feedback_resolution_id=?',[$repair['id']]);
+            }
+        }
+        unset($repair);
+        $r['resolution']=$r['resolutions'][0]??null;
+        $r['reopen_limit']=\Services\RepairReview::MAX_REOPENS;
         return $r;
     }
 }

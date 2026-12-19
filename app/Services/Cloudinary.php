@@ -28,7 +28,7 @@ class Cloudinary {
     public function delete(array $u,int $id): void {
         DB::transaction(function()use($u,$id){
             $m=DB::one('SELECT * FROM media WHERE id=? FOR UPDATE',[$id]);
-            if (!$m || (int)$m['user_id']!==(int)$u['id'] || $m['report_id'] || $m['resolution_id']) fail('Chỉ được xóa ảnh tạm của bạn.',403);
+            if (!$m || (int)$m['user_id']!==(int)$u['id'] || $m['report_id'] || $m['resolution_id'] || $m['feedback_resolution_id']) fail('Chỉ được xóa ảnh tạm của bạn.',403);
             $this->request('destroy',['public_id'=>$m['public_id']]); DB::query('DELETE FROM media WHERE id=?',[$id]);
         });
     }

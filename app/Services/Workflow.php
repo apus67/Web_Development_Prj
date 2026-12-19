@@ -3,14 +3,15 @@ namespace Services;
 use Core\Database as DB;
 class Workflow {
     public const URGENCIES=['CRITICAL','HIGH','MEDIUM','LOW'];
-    public static function history(int $report, int $actor, string $action, ?string $from, string $to, ?string $reason=null): void {
-        DB::insert('histories',['report_id'=>$report,'actor_id'=>$actor,'action'=>$action,'from_status'=>$from,'to_status'=>$to,'reason'=>$reason]);
+    public static function history(int $report, ?int $actor, string $action, ?string $from, string $to, ?string $reason=null): void {
+        $history=DB::insert('histories',['report_id'=>$report,'actor_id'=>$actor,'action'=>$action,'from_status'=>$from,'to_status'=>$to,'reason'=>$reason]);
+        if ($to!=='PENDING_ASSIGNMENT') Notifications::event($report,$actor,$action,'history:'.$history,$reason);
     }
     public static function media(array $ids,int $user,int $limit,string $field,int $target): void {
         if (count($ids)>$limit || count(array_unique($ids))!==count($ids)) fail("Tối đa {$limit} ảnh, không trùng nhau.");
         foreach ($ids as $id) {
             $m=DB::one('SELECT * FROM media WHERE id=? FOR UPDATE',[(int)$id]);
-            if (!$m || (int)$m['user_id']!==$user || $m['report_id'] || $m['resolution_id']) fail('Ảnh không hợp lệ hoặc đã được sử dụng.');
+            if (!$m || (int)$m['user_id']!==$user || $m['report_id'] || $m['resolution_id'] || $m['feedback_resolution_id']) fail('Ảnh không hợp lệ hoặc đã được sử dụng.');
             DB::query("UPDATE media SET {$field}=? WHERE id=?",[$target,(int)$id]);
         }
     }
@@ -21,11 +22,11 @@ class Workflow {
             $category=(int)($d['category_id']??0);
             if (!DB::one('SELECT id FROM categories WHERE id=? AND is_active=1',[$category])) fail('Danh mục không hợp lệ.');
             $urgency=$d['urgency']??null; if ($urgency && !in_array($urgency,self::URGENCIES,true)) fail('Mức độ không hợp lệ.');
-            $observed=$d['observed_at']??null;
-            if ($observed && (!strtotime($observed) || strtotime($observed)>time())) fail('Thời điểm phát hiện không hợp lệ.');
-            $id=DB::insert('incident_reports',['student_id'=>$u['id'],'category_id'=>$category,'building_id'=>$loc['building_id'],'location_id'=>$loc['id'],'title'=>textInput($d,'title',5,160),'description'=>textInput($d,'description',10,3000),'urgency'=>$urgency?:null,'observed_at'=>$observed?date('Y-m-d H:i:s',strtotime($observed)):null]);
+            $observed=DuplicateRules::observation($d);
+            $recurrence=(new Duplicates())->recurrence($d,$observed);
+            $id=DB::insert('incident_reports',['student_id'=>$u['id'],'category_id'=>$category,'building_id'=>$loc['building_id'],'location_id'=>$loc['id'],'title'=>textInput($d,'title',5,160),'description'=>textInput($d,'description',10,3000),'urgency'=>$urgency?:null,'observed_at'=>$observed,'recurrence_of_incident_id'=>$recurrence]);
             self::media($d['media_ids']??[],(int)$u['id'],3,'report_id',$id);
-            self::history($id,(int)$u['id'],'CREATED',null,'PENDING'); return $id;
+            self::history($id,(int)$u['id'],'CREATED',null,'PENDING',$recurrence?'Tái phát từ sự cố #'.$recurrence.(($d['relative_to_repair']??'')==='AFTER'?' – Người gửi xác nhận gặp sau sửa chữa.':''):null); return $id;
         });
     }
     public static function cancel(array $u,int $id,array $d): void {
@@ -63,14 +64,20 @@ class Workflow {
         DB::transaction(function()use($u,$id,$d){
             $i=DB::one('SELECT * FROM incidents WHERE id=? FOR UPDATE',[$id]);
             if (!$i) fail('Không tìm thấy sự cố.',404);
-            if ($i['status']==='RESOLVED') fail('Sự cố đã hoàn tất.',409);
+            if ($i['status']==='CLOSED' || ($i['status']==='RESOLVED' && !$i['needs_review']))
+                fail('Không thể phân công khi đã đóng hoặc đang chờ xác nhận.',409);
+            if ($i['needs_review'] || $i['reopen_count'] || isset($d['expected_status'])) {
+                $last=DB::one('SELECT MAX(id) rid FROM incident_resolutions WHERE incident_id=?',[$id]);
+                if (($d['expected_status']??'')!==$i['status'] || (int)($d['resolution_id']??0)!==(int)$last['rid'])
+                    fail('Sự cố đã thay đổi. Hãy tải lại trang.',409);
+            }
             $staff=DB::one("SELECT u.* FROM users u JOIN departments d ON d.id=u.department_id WHERE u.id=? AND u.role='TECH_STAFF' AND u.is_active=1 AND d.is_active=1 FOR UPDATE",[(int)($d['assignee_id']??0)]);
             if (!$staff || (int)$staff['department_id']!==(int)($d['department_id']??0)) fail('Kỹ thuật viên không thuộc phòng ban đang hoạt động.');
             $note=textInput($d,'reason',0,500); $deadline=$d['deadline']??$i['deadline'];
             if ($deadline && !strtotime($deadline)) fail('Hạn xử lý không hợp lệ.');
-            DB::query('UPDATE incident_assignments SET is_current=0,is_active=0,ended_at=NOW() WHERE incident_id=? AND is_current=1',[$id]);
+            DB::query('UPDATE incident_assignments SET is_current=0,is_active=0,ended_at=COALESCE(ended_at,NOW()) WHERE incident_id=? AND is_current=1',[$id]);
             DB::insert('incident_assignments',['incident_id'=>$id,'department_id'=>$staff['department_id'],'assigned_by_id'=>$u['id'],'assignee_id'=>$staff['id']]);
-            DB::query("UPDATE incidents SET status='ASSIGNED',deadline=? WHERE id=?",[$deadline?date('Y-m-d H:i:s',strtotime($deadline)):null,$id]);
+            DB::query("UPDATE incidents SET status='ASSIGNED',needs_review=0,deadline=? WHERE id=?",[$deadline?date('Y-m-d H:i:s',strtotime($deadline)):null,$id]);
             self::history((int)$i['report_id'],(int)$u['id'],$i['status']==='PENDING_ASSIGNMENT'?'ASSIGNED':'REASSIGNED',$i['status'],'ASSIGNED',$staff['full_name'].($note?' — '.$note:''));
         });
     }
@@ -82,7 +89,9 @@ class Workflow {
             $required=$action==='accept'?'ASSIGNED':'IN_PROGRESS';
             if ($i['status']!==$required) fail('Trạng thái đã thay đổi hoặc không phù hợp.',409);
             if ($action==='progress') {
-                DB::insert('incident_progress_notes',['incident_id'=>$id,'author_id'=>$u['id'],'content'=>textInput($d,'content',2,1000)]); return;
+                $note=DB::insert('incident_progress_notes',['incident_id'=>$id,'author_id'=>$u['id'],'content'=>textInput($d,'content',2,1000)]);
+                Notifications::event($i['report_id'],$u['id'],'PROGRESS','progress:'.$note);
+                return;
             }
             $next=$action==='accept'?'IN_PROGRESS':'RESOLVED'; $reason='Kỹ thuật viên đã tiếp nhận công việc.';
             if ($action==='resolve') {
@@ -91,7 +100,11 @@ class Workflow {
                 self::media($d['media_ids']??[],(int)$u['id'],5,'resolution_id',$resolution);
                 DB::query('UPDATE incident_assignments SET is_active=0,ended_at=NOW() WHERE incident_id=? AND is_current=1',[$id]);
             }
-            DB::query('UPDATE incidents SET status=? WHERE id=?',[$next,$id]);
+            if ($next==='RESOLVED') {
+                DB::query("UPDATE incidents SET status='RESOLVED',review_due_at=DATE_ADD(NOW(),INTERVAL ".RepairReview::DAYS." DAY) WHERE id=?",[$id]);
+            } else {
+                DB::query('UPDATE incidents SET status=? WHERE id=?',[$next,$id]);
+            }
             self::history((int)$i['report_id'],(int)$u['id'],$action==='accept'?'ACCEPTED':'RESOLVED',$i['status'],$next,$reason);
         });
     }
