@@ -1,0 +1,13 @@
+{
+  "name": "uit-fixed-local-embeddings",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node service.mjs",
+    "warmup": "node service.mjs --warmup",
+    "test": "node --test service.test.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
+}

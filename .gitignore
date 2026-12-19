@@ -45,3 +45,5 @@ desktop.ini
 postgres_data/
 *.sql.gz
 *.sqlite
+
+/ai/.cache/
