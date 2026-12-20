@@ -5,7 +5,38 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const link = (r, p={}) => './index.php?' + new URLSearchParams({r,...p});
 const role = document.body.dataset.role;
 const labels = {DUPLICATE:'Đã gộp trùng',GROUPED_AS_DUPLICATE:'Gắn báo cáo trùng',OPEN_WORK:'Đã giao / đang xử lý',PENDING:'Chờ duyệt',APPROVED:'Đã duyệt',REJECTED:'Từ chối',CANCELLED:'Đã hủy',PENDING_ASSIGNMENT:'Chờ phân công',ASSIGNED:'Đã phân công',IN_PROGRESS:'Đang xử lý',RESOLVED:'Đã sửa',CLOSED:'Đã hoàn thành',REPAIR_CONFIRMED:'Sinh viên xác nhận hoàn thành',REOPENED:'Yêu cầu sửa lại',REVIEW_REQUIRED:'Cần admin xem xét',FORCE_CLOSED:'Admin đóng sự cố',AUTO_CLOSED:'Tự đóng do hết hạn',CRITICAL:'Khẩn cấp',HIGH:'Cao',MEDIUM:'Trung bình',LOW:'Thấp',UNSET:'Chưa xác định',CREATED:'Tạo mới',REASSIGNED:'Phân công lại',ACCEPTED:'Tiếp nhận'};
-const color = v => ['CLOSED','APPROVED','LOW'].includes(v)?'green':['CRITICAL','REJECTED','HIGH'].includes(v)?'red':['PENDING','PENDING_ASSIGNMENT','MEDIUM'].includes(v)?'orange':v==='CANCELLED'?'gray':'blue';
+const color = v => {
+
+    const statusColors = {
+
+        // Trạng thái báo cáo
+        PENDING: 'orange',
+        APPROVED: 'blue',
+        REJECTED: 'red',
+        CANCELLED: 'gray',
+        DUPLICATE: 'gray',
+
+        // Trạng thái xử lý
+        PENDING_ASSIGNMENT: 'orange',
+        ASSIGNED: 'blue',
+        IN_PROGRESS: 'purple',
+        RESOLVED: 'teal',
+        CLOSED: 'green',
+
+        // Xử lý lại
+        REOPENED: 'orange',
+        REVIEW_REQUIRED: 'red',
+
+        // Mức độ sự cố
+        CRITICAL: 'critical',
+        HIGH: 'high',
+        MEDIUM: 'yellow',
+        LOW: 'green',
+        UNSET: 'gray'
+    };
+
+    return statusColors[v] || 'blue';
+};
 const badge = v => `<span class="badge ${color(v)}">${esc(labels[v] || v || 'Chưa xác định')}</span>`;
 const date = v => v ? new Date(v.replace(' ','T')).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
 const formData = form => Object.fromEntries(new FormData(form));
