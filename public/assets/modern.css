@@ -1427,3 +1427,379 @@ and (prefers-reduced-motion: no-preference) {
     }
 }
 
+/* =====================================
+   20. DEADLINE COLORS
+   ===================================== */
+
+/* Còn hạn */
+
+.deadline-normal {
+    --deadline-color: #15803d;
+    --deadline-bg: #f0fdf4;
+    --deadline-border: #bbf7d0;
+}
+
+/* Sắp đến hạn */
+
+.deadline-soon {
+    --deadline-color: #b45309;
+    --deadline-bg: #fffbeb;
+    --deadline-border: #fde68a;
+}
+
+/* Quá hạn */
+
+.deadline-overdue {
+    --deadline-color: #b91c1c;
+    --deadline-bg: #fef2f2;
+    --deadline-border: #fecaca;
+}
+
+/* Chưa thiết lập */
+
+.deadline-none {
+    --deadline-color: #64748b;
+    --deadline-bg: #f1f5f9;
+    --deadline-border: #e2e8f0;
+}
+
+/* Đã sửa */
+
+.deadline-resolved {
+    --deadline-color: #0f766e;
+    --deadline-bg: #f0fdfa;
+    --deadline-border: #99f6e4;
+}
+
+/* Hoàn thành */
+
+.deadline-completed {
+    --deadline-color: #15803d;
+    --deadline-bg: #f0fdf4;
+    --deadline-border: #bbf7d0;
+}
+
+/* =====================================
+   21. DEADLINE TABLE
+   ===================================== */
+
+.staff-deadline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 7px;
+
+    margin-top: 8px;
+}
+
+.deadline-date {
+    display: block;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    line-height: 1.5;
+
+    color: #475569;
+}
+
+.deadline-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    border-radius: 9px;
+
+    background: var(--deadline-bg);
+
+    color: var(--deadline-color);
+
+    border: 1px solid var(--deadline-border);
+}
+
+.deadline-badge svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+}
+
+.deadline-overdue .deadline-date {
+    color: #b91c1c;
+
+    font-weight: 600;
+}
+
+.deadline-soon .deadline-date {
+    color: #b45309;
+
+    font-weight: 600;
+}
+
+/* =====================================
+   22. DEADLINE ROW ALERT
+   ===================================== */
+
+/* Công việc quá hạn */
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-overdue {
+    background: #fff7f7;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-overdue
+td:first-child {
+    box-shadow: inset 4px 0 0 #ef4444;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-overdue:hover {
+    background: #feecec;
+}
+
+/* Công việc sắp đến hạn */
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-soon {
+    background: #fffdf5;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-soon
+td:first-child {
+    box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-soon:hover {
+    background: #fff7df;
+}
+
+/* =====================================
+   23. DEADLINE DETAIL ALERT
+   ===================================== */
+
+.staff-deadline-alert {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 16px;
+
+    padding: 20px 22px;
+
+    margin-bottom: 22px;
+
+    border-radius: 16px;
+
+    background: var(--deadline-bg);
+
+    border: 1px solid var(--deadline-border);
+
+    border-left: 5px solid var(--deadline-color);
+}
+
+/* Khung icon */
+
+.deadline-alert-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    background: #ffffff;
+
+    border-radius: 13px;
+
+    color: var(--deadline-color);
+
+    box-shadow:
+        0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.deadline-alert-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+/* Nội dung */
+
+.deadline-alert-content {
+    min-width: 0;
+
+    flex: 1;
+}
+
+.deadline-alert-content h3 {
+    margin: 0 0 7px;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    color: var(--deadline-color);
+}
+
+.deadline-alert-content p {
+    margin: 4px 0;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: #475569;
+}
+
+.deadline-alert-content strong {
+    color: var(--deadline-color);
+
+    font-weight: 600;
+}
+
+/* =====================================
+   24. DEADLINE RESPONSIVE
+   ===================================== */
+
+@media (max-width: 700px) {
+
+    .staff-deadline {
+        align-items: flex-end;
+
+        margin-top: 6px;
+    }
+
+    .deadline-date {
+        font-size: 11px;
+    }
+
+    .deadline-badge {
+        font-size: 11px;
+
+        padding: 5px 8px;
+    }
+
+    .staff-deadline-alert {
+        padding: 16px;
+
+        gap: 12px;
+
+        border-radius: 13px;
+    }
+
+    .deadline-alert-icon {
+        width: 38px;
+        height: 38px;
+
+        border-radius: 10px;
+    }
+
+    .deadline-alert-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .deadline-alert-content h3 {
+        font-size: 15px;
+    }
+
+    .deadline-alert-content p {
+        font-size: 13px;
+    }
+}
+
+/* =====================================
+   25. FIX DEADLINE ICON
+   ===================================== */
+
+.staff-deadline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.staff-deadline .deadline-svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px;
+    max-width: 15px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.deadline-alert-icon .deadline-svg {
+    width: 24px !important;
+    height: 24px !important;
+    flex-shrink: 0;
+}
+
+.staff-deadline .deadline-date {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.staff-deadline .deadline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    width: fit-content;
+
+    padding: 5px 10px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Còn hạn */
+
+.staff-deadline.deadline-normal .deadline-badge {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+/* Sắp đến hạn */
+
+.staff-deadline.deadline-soon .deadline-badge {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+/* Quá hạn */
+
+.staff-deadline.deadline-overdue .deadline-badge {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* Chưa thiết lập */
+
+.staff-deadline.deadline-none .deadline-badge {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}

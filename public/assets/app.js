@@ -117,6 +117,380 @@ function labelRows(container) {
     for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
   }
 }
+
+// ==========================================
+// 01. ĐỊNH DẠNG KHOẢNG THỜI GIAN
+// ==========================================
+
+function formatDeadlineDuration(milliseconds) {
+
+    const totalMinutes = Math.floor(
+        Math.abs(milliseconds) / 60000
+    );
+
+    const days = Math.floor(
+        totalMinutes / 1440
+    );
+
+    const hours = Math.floor(
+        (totalMinutes % 1440) / 60
+    );
+
+    const minutes = totalMinutes % 60;
+
+    if (days > 0) {
+
+        return hours > 0
+            ? days + ' ngày ' + hours + ' giờ'
+            : days + ' ngày';
+    }
+
+    if (hours > 0) {
+
+        return minutes > 0
+            ? hours + ' giờ ' + minutes + ' phút'
+            : hours + ' giờ';
+    }
+
+    if (minutes > 0) {
+
+        return minutes + ' phút';
+    }
+
+    return 'dưới 1 phút';
+}
+
+// ==========================================
+// 02. XÁC ĐỊNH TRẠNG THÁI DEADLINE
+// ==========================================
+
+function getDeadlineInfo(report) {
+
+    const status = report.incident_status;
+
+    const deadline = report.deadline;
+
+    // Công việc đã hoàn thành
+
+    if (status === 'CLOSED') {
+
+        return {
+            type: 'completed',
+            title: 'Đã hoàn thành',
+            message: 'Công việc đã được đóng.',
+            active: false
+        };
+    }
+
+    // Kỹ thuật viên đã sửa xong
+
+    if (status === 'RESOLVED') {
+
+        return {
+            type: 'resolved',
+            title: 'Đã sửa',
+            message: 'Đang chờ xác nhận kết quả.',
+            active: false
+        };
+    }
+
+    // Chỉ theo dõi deadline công việc đang mở
+
+    if (!['ASSIGNED', 'IN_PROGRESS'].includes(status)) {
+
+        return {
+            type: 'none',
+            title: 'Chưa áp dụng',
+            message: 'Chưa có công việc cần xử lý.',
+            active: false
+        };
+    }
+
+    // Chưa có deadline
+
+    if (!deadline) {
+
+        return {
+            type: 'none',
+            title: 'Chưa có hạn xử lý',
+            message: 'Chưa được thiết lập thời hạn.',
+            active: false
+        };
+    }
+
+    // Database sử dụng giờ Việt Nam UTC+7
+
+    const deadlineDate = new Date(
+        deadline.replace(' ', 'T') + '+07:00'
+    );
+
+    // Kiểm tra thời gian hợp lệ
+
+    if (Number.isNaN(deadlineDate.getTime())) {
+
+        return {
+            type: 'none',
+            title: 'Thời hạn không hợp lệ',
+            message: 'Vui lòng kiểm tra thời hạn.',
+            active: false
+        };
+    }
+
+    const now = Date.now();
+
+    const difference = deadlineDate.getTime() - now;
+
+    const oneDay = 24 * 60 * 60 * 1000;
+
+    const duration = formatDeadlineDuration(
+        difference
+    );
+
+    // Quá hạn
+
+    if (difference <= 0) {
+
+        return {
+            type: 'overdue',
+            title: 'Quá hạn ' + duration,
+            message:
+                'Công việc đã quá hạn ' +
+                duration +
+                '. Vui lòng ưu tiên xử lý.',
+            active: true
+        };
+    }
+
+    // Sắp đến hạn
+
+    if (difference <= oneDay) {
+
+        return {
+            type: 'soon',
+            title: 'Còn ' + duration,
+            message:
+                'Chỉ còn ' +
+                duration +
+                ' để hoàn thành công việc.',
+            active: true
+        };
+    }
+
+    // Vẫn còn hạn
+
+    return {
+        type: 'normal',
+        title: 'Còn ' + duration,
+        message:
+            'Thời gian xử lý còn lại ' +
+            duration +
+            '.',
+        active: true
+    };
+}
+
+// ==========================================
+// 03. ICON DEADLINE
+// ==========================================
+
+function deadlineIcon(type) {
+
+    let content = '';
+
+    if (type === 'overdue' || type === 'soon') {
+
+        content = `
+            <path d="
+                M10.3 3.8
+                L2.8 17
+                A2 2 0 0 0 4.5 20
+                H19.5
+                A2 2 0 0 0 21.2 17
+                L13.7 3.8
+                A2 2 0 0 0 10.3 3.8
+                Z
+            "/>
+
+            <path d="M12 9v4"/>
+
+            <path d="M12 16h.01"/>
+        `;
+
+    } else if (
+        type === 'completed' ||
+        type === 'resolved'
+    ) {
+
+        content = `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8 12l3 3 5-6"/>
+        `;
+
+    } else {
+
+        content = `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        `;
+    }
+
+    return `
+        <svg
+            class="deadline-svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            ${content}
+
+        </svg>
+    `;
+}
+
+// ==========================================
+// 04. ĐỊNH DẠNG NGÀY GIỜ DEADLINE
+// ==========================================
+
+function formatDeadlineDate(value) {
+
+    if (!value) return 'Chưa thiết lập';
+
+    const d = new Date(
+        value.replace(' ', 'T') + '+07:00'
+    );
+
+    if (Number.isNaN(d.getTime())) {
+
+        return 'Không hợp lệ';
+    }
+
+    return d.toLocaleString('vi-VN', {
+
+        timeZone: 'Asia/Ho_Chi_Minh',
+
+        hour: '2-digit',
+        minute: '2-digit',
+
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+
+        hour12: false
+    });
+}
+
+// ==========================================
+// 05. HIỂN THỊ DEADLINE TRONG DANH SÁCH
+// ==========================================
+
+function renderStaffDeadlines(items) {
+
+    // Chỉ áp dụng cho kỹ thuật viên
+
+    if (role !== 'TECH_STAFF') return;
+
+    const table = document.querySelector(
+        '#report-list table'
+    );
+
+    if (!table || !table.tBodies.length) return;
+
+    const rows = table.tBodies[0].rows;
+
+    // Đổi tên tiêu đề cột ngày gửi
+
+    const heading = table.tHead?.rows[0]?.cells[4];
+
+    if (heading) {
+
+        heading.textContent = 'Ngày gửi / Hạn xử lý';
+    }
+
+    Array.from(rows).forEach((row, index) => {
+
+        const report = items[index];
+
+        if (!report || !row.cells[4]) return;
+
+        const info = getDeadlineInfo(report);
+
+        const cell = row.cells[4];
+
+        cell.dataset.label = 'Ngày gửi / Hạn xử lý';
+
+        // Xóa deadline cũ nếu đã có
+
+        const oldDeadline = cell.querySelector(
+            '.staff-deadline'
+        );
+
+        if (oldDeadline) {
+
+            oldDeadline.remove();
+        }
+
+        // Cập nhật màu của dòng
+
+        row.classList.toggle(
+            'staff-row-overdue',
+            info.type === 'overdue'
+        );
+
+        row.classList.toggle(
+            'staff-row-soon',
+            info.type === 'soon'
+        );
+
+        // Không lặp lại trạng thái đã hoàn thành
+
+        if (
+            info.type === 'completed' ||
+            info.type === 'resolved'
+        ) {
+
+            return;
+        }
+
+        const deadlineText = report.deadline
+            ? formatDeadlineDate(report.deadline)
+            : '';
+
+        const block = document.createElement('div');
+
+        block.className =
+            'staff-deadline deadline-' + info.type;
+
+        block.innerHTML = `
+
+            ${deadlineText ? `
+
+                <span class="deadline-date">
+
+                    Hạn: ${esc(deadlineText)}
+
+                </span>
+
+            ` : ''}
+
+            <span class="deadline-badge">
+
+                ${deadlineIcon(info.type)}
+
+                ${esc(info.title)}
+
+            </span>
+        `;
+
+        cell.appendChild(block);
+    });
+}
+
 // ==========================================
 // ICON THỐNG KÊ CÁ NHÂN
 // ==========================================
@@ -384,6 +758,7 @@ function renderPersonalStats(stats) {
 
     });
 }
+let staffDeadlineItems = [];
 async function loadReports() {
   $('#search').disabled=false;$('#filter-status').disabled=false;
   if (view === 'groups' && role === 'ADMIN') return window.UitDuplicates.groups();
@@ -395,6 +770,12 @@ async function loadReports() {
     renderPersonalStats(data.personalStats);
       $('#report-list').innerHTML=data.items.length?`<div class="table-scroll"><table><thead><tr><th>Báo cáo / sự cố</th><th>Vị trí</th><th>Mức độ</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody>${data.items.map(r=>`<tr><td><strong>${esc(r.title)}</strong>${r.duplicate_of_report_id?'<small>Đã gộp theo BC'+String(r.duplicate_of_report_id).padStart(4,'0')+'</small>':''}<small>#BC${String(r.id).padStart(4,'0')} · ${esc(r.category_name)}</small></td><td>${esc(r.location_name)}<small>${esc(r.building_name)} · ${esc(r.floor_name || 'Không phân tầng')}</small></td><td>${badge(r.incident_urgency || r.urgency)}</td><td>${badge(r.incident_status || r.status)}${reviewHint(r,true)}${r.assignee_name?`<small>${esc(r.assignee_name)}</small>`:''}</td><td><small>${date(r.created_at)}</small></td><td><a class="table-link" href="${link('detail',{id:r.id})}">Xem chi tiết</a></td></tr>`).join('')}</tbody></table></div>${pager(data)}`:empty('Chưa có báo cáo trong danh sách này','Báo cáo phù hợp với bộ lọc sẽ xuất hiện tại đây.');
     labelRows('#report-list');
+    if (role === 'TECH_STAFF') {
+
+        staffDeadlineItems = data.items;
+
+        renderStaffDeadlines(staffDeadlineItems);
+    }
     $$('[data-page]',$('#report-list')).forEach(b=>b.onclick=()=>{listPage=Number(b.dataset.page);loadReports();});
   } catch(e) {
 
@@ -531,6 +912,92 @@ function reviewDialog(action,r,finish) {
   if(reopen)upload=setupUploader($('#feedback-images'),$('#feedback-previews'),3);
 }
 let detail,detailRequest=0;
+// ==========================================
+// 06. CẢNH BÁO DEADLINE TRONG TRANG CHI TIẾT
+// ==========================================
+
+function renderStaffDeadlineDetail(report) {
+
+    if (role !== 'TECH_STAFF') return;
+
+    const container = document.querySelector(
+        '#report-detail'
+    );
+
+    if (!container) return;
+
+    // Xóa cảnh báo cũ
+
+    const previous = container.querySelector(
+        '.staff-deadline-alert'
+    );
+
+    if (previous) {
+
+        previous.remove();
+    }
+
+    const info = getDeadlineInfo(report);
+
+    // Chỉ cảnh báo công việc đang mở
+
+    if (!info.active) return;
+
+    let heading = '';
+
+    if (info.type === 'overdue') {
+
+        heading = 'Công việc đã quá hạn';
+
+    } else if (info.type === 'soon') {
+
+        heading = 'Công việc sắp đến hạn';
+
+    } else {
+
+        heading = 'Thời hạn xử lý công việc';
+    }
+
+    const deadlineText = formatDeadlineDate(
+        report.deadline
+    );
+
+    const alertBox = document.createElement('section');
+
+    alertBox.className =
+        'staff-deadline-alert deadline-' + info.type;
+
+    alertBox.innerHTML = `
+
+        <div class="deadline-alert-icon">
+
+            ${deadlineIcon(info.type)}
+
+        </div>
+
+        <div class="deadline-alert-content">
+
+            <h3>
+                ${esc(heading)}
+            </h3>
+
+            <p>
+                Hạn xử lý:
+                <strong>
+                    ${esc(deadlineText)}
+                </strong>
+            </p>
+
+            <p>
+                ${esc(info.message)}
+            </p>
+
+        </div>
+
+    `;
+
+    container.prepend(alertBox);
+}
 async function loadDetail() {
   const requestId=++detailRequest;const r=await api('reports/'+document.body.dataset.report);if(requestId!==detailRequest)return;detail=r;
   let controls='';
@@ -544,6 +1011,7 @@ async function loadDetail() {
     if(role==='ADMIN') controls+='<button class="btn danger" data-action="force-close">Đóng cưỡng chế</button>';
   }
   $('#report-detail').innerHTML=`<div class="detail-grid"><div><article class="panel detail-panel"><div class="eyebrow">BÁO CÁO #BC${String(r.id).padStart(4,'0')}</div>${badge(r.incident_status||r.status)} <span>${badge(r.incident_urgency||r.urgency)}</span><h2>${esc(r.title)}</h2>${ratingSummary(r)}${r.duplicate_of_report_id?'<div class="filter-context"><strong>Đã gộp trùng với BC'+String(r.duplicate_of_report_id).padStart(4,'0')+'</strong><p>Báo cáo này được xử lý chung. Trạng thái, người phụ trách, ghi chú tiến độ và kết quả bên dưới được đồng bộ từ sự cố đại diện. Nội dung và ảnh bạn đã gửi vẫn được giữ.</p>'+(role==='ADMIN'?'<a href="'+link('detail',{id:r.duplicate_of_report_id})+'">Mở báo cáo đại diện</a>':'')+'</div>':''}${r.grouped_report_count&&!r.duplicate_of_report_id?'<p class="hint">Đang xử lý chung với '+Number(r.grouped_report_count)+' báo cáo trùng.</p>':''}<p class="detail-description">${esc(r.description)}</p><dl class="detail-meta">${[['Vị trí',r.building_name+' · '+r.location_name],['Danh mục',r.category_name],['Người báo cáo',r.student_name],['Ngày gửi',date(r.created_at)],['Thời điểm phát hiện',window.UitDuplicates.period(r.observed_at)],['Phụ trách',r.assignee_name||'Chưa phân công'],['Phòng ban',r.department_name||'—'],['Hạn xử lý',date(r.deadline)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${pictures(r.media)}${reviewHint(r)}<div class="action-stack">${controls}</div></article><section class="panel detail-panel"><h2>Tiến độ xử lý</h2><p class="hint">Có ${Number(r.confirmation_count||0)} sinh viên khác xác nhận cùng gặp.${r.recurrence_of_incident_id?' Tái phát từ sự cố #'+Number(r.recurrence_of_incident_id)+'.':''}</p>${r.notes.length?r.notes.map(n=>`<div class="note-card"><p>${esc(n.content)}</p><small>${esc(n.author_name)} · ${date(n.created_at)}</small></div>`).join(''):'<p class="muted">Chưa có ghi chú tiến độ.</p>'}${repairHistory(r)}</section></div><aside><section class="panel detail-panel"><h2>Lịch sử hoạt động</h2><ol class="timeline">${activityTimeline(r.histories)}</ol></section></aside></div>`;
+  renderStaffDeadlineDetail(r);
   $$('[data-action]').forEach(b=>b.onclick=()=>detailAction(b.dataset.action).catch(e=>toast(e.message)));
 }
 async function detailAction(action) {
@@ -591,3 +1059,32 @@ async function init(){switch(document.body.dataset.page){case'reports':await ini
 init().catch(e=>toast(e.message));
 
 if(document.body.dataset.page==='confirmations')window.UitDuplicates.mine();
+
+// ==========================================
+// 07. CẬP NHẬT THỜI GIAN DEADLINE MỖI PHÚT
+// ==========================================
+
+if (
+    role === 'TECH_STAFF' &&
+    document.body.dataset.page === 'reports'
+) {
+
+    const refreshStaffDeadlines = () => {
+
+        if (document.hidden) return;
+
+        if (!staffDeadlineItems.length) return;
+
+        renderStaffDeadlines(staffDeadlineItems);
+    };
+
+    setInterval(
+        refreshStaffDeadlines,
+        60000
+    );
+
+    document.addEventListener(
+        'visibilitychange',
+        refreshStaffDeadlines
+    );
+}
