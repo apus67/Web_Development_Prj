@@ -1382,3 +1382,389 @@ if (registerForm) {
     }
 }
 
+// ==========================================
+// ACCOUNT - ĐỔI MẬT KHẨU CÁ NHÂN
+// ==========================================
+
+(function initAccountPassword() {
+
+    const form = document.getElementById(
+        'change-password-form'
+    );
+
+    if (!form) return;
+
+    const currentInput = document.getElementById(
+        'current-password'
+    );
+
+    const newInput = document.getElementById(
+        'new-password'
+    );
+
+    const confirmInput = document.getElementById(
+        'confirm-new-password'
+    );
+
+    const matchMessage = document.getElementById(
+        'account-match-message'
+    );
+
+    // Hiện / ẩn mật khẩu
+
+    form.querySelectorAll(
+        '[data-password-target]'
+    ).forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            const targetId =
+                button.dataset.passwordTarget;
+
+            const input =
+                document.getElementById(targetId);
+
+            const show =
+                input.type === 'password';
+
+            input.type =
+                show ? 'text' : 'password';
+
+            button.textContent =
+                show ? 'Ẩn' : 'Hiện';
+
+            button.setAttribute(
+                'aria-label',
+                (show ? 'Ẩn ' : 'Hiện ') +
+                input.labels[0].textContent.trim()
+            );
+        });
+    });
+
+    // ======================================
+    // KIỂM TRA ĐIỀU KIỆN MẬT KHẨU
+    // ======================================
+
+    function updateRule(id, valid, text, active) {
+
+        const item = document.getElementById(id);
+
+        if (!item) return;
+
+        item.classList.remove(
+            'account-valid',
+            'account-invalid'
+        );
+
+        if (!active) {
+
+            item.textContent = '○ ' + text;
+
+            return;
+        }
+
+        item.textContent =
+            (valid ? '✓ ' : '○ ') + text;
+
+        item.classList.add(
+            valid
+                ? 'account-valid'
+                : 'account-invalid'
+        );
+    }
+
+    function validateAccountPassword() {
+
+        const currentPassword =
+            currentInput.value;
+
+        const newPassword =
+            newInput.value;
+
+        const confirmation =
+            confirmInput.value;
+
+        const active = newPassword.length > 0;
+
+        const validLength =
+            Array.from(newPassword).length >= 8;
+
+        const hasLetter =
+            /\p{L}/u.test(newPassword);
+
+        const hasNumber =
+            /[0-9]/.test(newPassword);
+
+        const validLimit =
+            new TextEncoder()
+                .encode(newPassword).length <= 72;
+
+        const different =
+            currentPassword !== '' &&
+            newPassword !== currentPassword;
+
+        updateRule(
+            'account-rule-length',
+            validLength,
+            'Ít nhất 8 ký tự',
+            active
+        );
+
+        updateRule(
+            'account-rule-letter',
+            hasLetter,
+            'Có chữ cái',
+            active
+        );
+
+        updateRule(
+            'account-rule-number',
+            hasNumber,
+            'Có chữ số',
+            active
+        );
+
+        updateRule(
+            'account-rule-limit',
+            validLimit,
+            'Tối đa 72 byte',
+            active
+        );
+
+        updateRule(
+            'account-rule-different',
+            different,
+            'Khác mật khẩu hiện tại',
+            active && currentPassword !== ''
+        );
+
+        // Reset thông báo
+
+        matchMessage.textContent = '';
+
+        matchMessage.className = '';
+
+        newInput.setCustomValidity('');
+
+        confirmInput.setCustomValidity('');
+
+        const validPassword =
+            validLength &&
+            hasLetter &&
+            hasNumber &&
+            validLimit;
+
+        if (active && !validPassword) {
+
+            newInput.setCustomValidity(
+                'Mật khẩu mới chưa đáp ứng đủ điều kiện.'
+            );
+
+        } else if (
+            active &&
+            currentPassword &&
+            !different
+        ) {
+
+            newInput.setCustomValidity(
+                'Mật khẩu mới phải khác mật khẩu hiện tại.'
+            );
+        }
+
+        // Kiểm tra hai mật khẩu mới
+
+        if (confirmation !== '') {
+
+            if (newPassword !== confirmation) {
+
+                matchMessage.textContent =
+                    '✕ Mật khẩu xác nhận không khớp.';
+
+                matchMessage.className =
+                    'account-invalid';
+
+                confirmInput.setCustomValidity(
+                    'Mật khẩu xác nhận không khớp.'
+                );
+
+            } else {
+
+                matchMessage.textContent =
+                    '✓ Mật khẩu xác nhận trùng khớp.';
+
+                matchMessage.className =
+                    'account-valid';
+            }
+        }
+
+        return (
+            validPassword &&
+            different &&
+            confirmation !== '' &&
+            newPassword === confirmation
+        );
+    }
+
+    // Kiểm tra khi đang nhập
+
+    [
+        currentInput,
+        newInput,
+        confirmInput
+    ].forEach(input => {
+
+        input.addEventListener(
+            'input',
+            validateAccountPassword
+        );
+
+        input.addEventListener(
+            'change',
+            validateAccountPassword
+        );
+    });
+
+    // ======================================
+    // NÚT NHẬP LẠI
+    // ======================================
+
+    form.addEventListener('reset', () => {
+
+        setTimeout(() => {
+
+            form.querySelectorAll(
+                '[data-password-target]'
+            ).forEach(button => {
+
+                const input =
+                    document.getElementById(
+                        button.dataset.passwordTarget
+                    );
+
+                input.type = 'password';
+
+                button.textContent = 'Hiện';
+
+                button.setAttribute(
+                    'aria-label',
+                    'Hiện ' +
+                    input.labels[0].textContent.trim()
+                );
+            });
+
+            const error =
+                form.querySelector('.form-error');
+
+            if (error) {
+                error.textContent = '';
+            }
+
+            validateAccountPassword();
+
+        }, 0);
+    });
+
+    // ======================================
+    // GỬI YÊU CẦU ĐỔI MẬT KHẨU
+    // ======================================
+
+    form.addEventListener('submit', event => {
+
+        event.preventDefault();
+
+        if (!validateAccountPassword()) {
+
+            form.reportValidity();
+
+            return;
+        }
+
+        const submitButton =
+            form.querySelector('[type="submit"]');
+
+        if (submitButton.disabled) return;
+
+        submit(form, async () => {
+
+            const result = await api(
+
+                'account/password',
+
+                {
+                    current_password:
+                        currentInput.value,
+
+                    new_password:
+                        newInput.value,
+
+                    confirm_new_password:
+                        confirmInput.value
+                }
+            );
+
+            form.reset();
+
+            window.location.replace(
+                result.redirect
+            );
+        });
+    });
+
+    validateAccountPassword();
+
+})();
+
+// ==========================================
+// THÔNG BÁO ĐỔI MẬT KHẨU THÀNH CÔNG
+// ==========================================
+
+if (
+    document.querySelector(
+        'form[data-auth="login"]'
+    )
+) {
+
+    const accountParams =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    if (
+        accountParams.get('password_changed') === '1'
+    ) {
+
+        const loginForm =
+            document.querySelector(
+                'form[data-auth="login"]'
+            );
+
+        const successNotice =
+            document.createElement('div');
+
+        successNotice.className =
+            'notice success';
+
+        successNotice.setAttribute(
+            'role',
+            'status'
+        );
+
+        successNotice.textContent =
+            'Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.';
+
+        loginForm.before(successNotice);
+
+        const cleanUrl =
+            new URL(window.location.href);
+
+        cleanUrl.searchParams.delete(
+            'password_changed'
+        );
+
+        window.history.replaceState(
+            {},
+            '',
+            cleanUrl
+        );
+    }
+}

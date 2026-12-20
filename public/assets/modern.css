@@ -1803,3 +1803,573 @@ body[data-role="TECH_STAFF"]
     color: #64748b;
     border: 1px solid #e2e8f0;
 }
+
+/* =====================================
+   26. ACCOUNT LAYOUT
+   ===================================== */
+
+.account-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 0.9fr)
+        minmax(0, 1.3fr);
+
+    gap: 24px;
+
+    align-items: start;
+
+    width: 100%;
+}
+
+.account-card {
+    min-width: 0;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 20px;
+
+    padding: 28px;
+
+    box-shadow:
+        0 5px 20px rgba(20, 40, 80, 0.045);
+}
+
+.account-divider {
+    height: 1px;
+
+    background: #e8edf5;
+
+    margin: 24px 0;
+}
+
+.account-section-title {
+    margin: 0 0 20px;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    color: #192e50;
+}
+
+/* =====================================
+   27. ACCOUNT PROFILE
+   ===================================== */
+
+.account-profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    padding-top: 8px;
+}
+
+.account-avatar {
+    width: 86px;
+    height: 86px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        #4167c9,
+        #254ba8
+    );
+
+    color: #ffffff;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    margin-bottom: 16px;
+
+    box-shadow:
+        0 0 0 6px #edf3ff,
+        0 8px 20px rgba(65, 103, 201, 0.15);
+}
+
+.account-profile-header h2 {
+    margin: 6px 0;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #192e50;
+
+    overflow-wrap: anywhere;
+}
+
+.account-email {
+    margin: 0 0 14px;
+
+    color: #64748b;
+
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+.account-role {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 16px;
+
+    border-radius: 30px;
+
+    background: #eaf0ff;
+
+    color: #365fc5;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   28. ACCOUNT ROLE COLORS
+   ===================================== */
+
+/* Sinh viên */
+
+body[data-role="STUDENT"] .account-avatar {
+    background: linear-gradient(
+        135deg,
+        #5278df,
+        #315ac2
+    );
+}
+
+/* Kỹ thuật viên */
+
+body[data-role="TECH_STAFF"] .account-avatar {
+    background: linear-gradient(
+        135deg,
+        #0d9488,
+        #0f766e
+    );
+
+    box-shadow:
+        0 0 0 6px #e3faf6;
+}
+
+body[data-role="TECH_STAFF"] .account-role {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+/* Quản trị viên */
+
+body[data-role="ADMIN"] .account-avatar {
+    background: linear-gradient(
+        135deg,
+        #314e87,
+        #192e58
+    );
+}
+
+body[data-role="ADMIN"] .account-role {
+    background: #e8edf8;
+    color: #233b70;
+}
+
+/* =====================================
+   29. ACCOUNT INFORMATION
+   ===================================== */
+
+.account-information {
+    margin: 0;
+}
+
+.account-information-row {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid #edf1f7;
+}
+
+.account-information-row:last-child {
+    border-bottom: none;
+}
+
+.account-information-row dt {
+    font-size: 13px;
+    font-weight: 500;
+
+    color: #64748b;
+
+    flex-shrink: 0;
+}
+
+.account-information-row dd {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #192e50;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+.account-active {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    background: #dcfce7;
+
+    color: #15803d;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    border-radius: 20px;
+}
+
+.account-active::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: #16a34a;
+
+    border-radius: 50%;
+}
+
+.account-support {
+    margin-top: 20px;
+
+    padding: 14px 16px;
+
+    background: #f5f8ff;
+
+    border-radius: 12px;
+
+    color: #536583;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+}
+
+/* =====================================
+   30. ACCOUNT SECURITY
+   ===================================== */
+
+.security-heading {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+}
+
+.security-icon {
+    width: 50px;
+    height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: #eaf0ff;
+    color: #4167c9;
+
+    border-radius: 14px;
+}
+
+.security-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.security-heading h2 {
+    margin: 0 0 5px;
+
+    font-size: 21px;
+    font-weight: 700;
+
+    color: #192e50;
+}
+
+.security-heading p {
+    margin: 0;
+
+    font-size: 14px;
+
+    color: #64748b;
+}
+
+.account-form-group {
+    margin-bottom: 20px;
+}
+
+.account-form-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #334155;
+}
+
+/* =====================================
+   31. PASSWORD FIELDS
+   ===================================== */
+
+.account-password-field {
+    position: relative;
+
+    width: 100%;
+}
+
+.account-password-field input {
+    width: 100%;
+
+    min-height: 48px;
+
+    margin: 0;
+
+    padding: 13px 75px 13px 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce4ef;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+}
+
+.account-password-field input:focus {
+    border-color: #4167c9;
+
+    outline: 3px solid rgba(65, 103, 201, 0.12);
+}
+
+.account-reveal {
+    position: absolute;
+
+    top: 50%;
+    right: 15px;
+
+    transform: translateY(-50%);
+
+    background: transparent;
+
+    border: none;
+
+    padding: 5px;
+
+    color: #4167c9;
+
+    font-family: inherit;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.account-reveal:hover {
+    color: #254ba8;
+}
+
+/* =====================================
+   32. ACCOUNT VALIDATION
+   ===================================== */
+
+.account-password-rules {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 9px 16px;
+
+    background: #f7f9fd;
+
+    border: 1px solid #e6ecf5;
+
+    border-radius: 12px;
+
+    padding: 15px 17px;
+
+    margin-top: -5px;
+    margin-bottom: 20px;
+
+    font-size: 13px;
+
+    color: #64748b;
+}
+
+.account-valid {
+    color: #15803d;
+
+    font-weight: 500;
+}
+
+.account-invalid {
+    color: #b91c1c;
+
+    font-weight: 500;
+}
+
+#account-match-message {
+    margin-top: 7px;
+
+    font-size: 13px;
+}
+
+#account-match-message:empty {
+    display: none;
+}
+
+#change-password-form .form-error:not(:empty) {
+    display: block;
+
+    background: #fef2f2;
+
+    color: #b91c1c;
+
+    border: 1px solid #fecaca;
+
+    border-radius: 11px;
+
+    padding: 13px 16px;
+
+    font-size: 13px;
+
+    margin-bottom: 18px;
+}
+
+.account-security-note {
+    padding: 14px 16px;
+
+    margin-top: 8px;
+
+    border: 1px solid #dbeafe;
+
+    background: #eff6ff;
+
+    border-radius: 12px;
+
+    color: #1e40af;
+
+    line-height: 1.6;
+
+    font-size: 13px;
+}
+
+/* =====================================
+   33. ACCOUNT ACTIONS
+   ===================================== */
+
+.account-actions {
+    display: flex;
+
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 24px;
+}
+
+.account-actions .btn {
+    min-height: 46px;
+
+    padding: 12px 22px;
+}
+
+/* =====================================
+   34. ACCOUNT RESPONSIVE
+   ===================================== */
+
+@media (max-width: 1150px) {
+
+    .account-grid {
+        grid-template-columns: 1fr;
+
+        gap: 20px;
+    }
+
+    .account-card {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .account-card {
+        padding: 20px 16px;
+
+        border-radius: 15px;
+    }
+
+    .account-avatar {
+        width: 72px;
+        height: 72px;
+
+        font-size: 28px;
+    }
+
+    .account-profile-header h2 {
+        font-size: 20px;
+    }
+
+    .account-information-row {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 6px;
+    }
+
+    .account-information-row dd {
+        text-align: left;
+    }
+
+    .account-password-rules {
+        grid-template-columns: 1fr;
+    }
+
+    .account-actions {
+        flex-direction: column-reverse;
+    }
+
+    .account-actions .btn {
+        width: 100%;
+    }
+
+    .security-heading h2 {
+        font-size: 18px;
+    }
+
+    .security-heading p {
+        font-size: 13px;
+    }
+}
+

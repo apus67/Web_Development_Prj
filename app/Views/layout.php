@@ -112,5 +112,9 @@
 <?php elseif($page==='detail'):?><div id="report-detail"><div class="loading">Đang tải chi tiết…</div></div>
 <?php elseif($page==='manage'):?><div class="panel"><div class="filters"><input id="manage-search" placeholder="Tìm kiếm theo tên hoặc email…" aria-label="Tìm kiếm"><select id="manage-active" aria-label="Trạng thái"><option value="">Tất cả trạng thái</option><option value="1">Đang hoạt động</option><option value="0">Ngừng hoạt động</option></select></div><div id="manage-list"></div></div>
 <?php elseif($page==='media'):?><div class="panel form-panel"><label>Tải ảnh lên Cloudinary<input type="file" id="library-upload" accept="image/jpeg,image/png,image/webp"></label><div id="media-list" class="image-grid"></div></div>
-<?php else:?><div class="panel profile"><div class="avatar large"><?=e(mb_substr($user['full_name'],0,1))?></div><h2><?=e($user['full_name'])?></h2><p><?=e($user['email'])?></p><span class="badge blue"><?=e($roleNames[$user['role']])?></span><dl><dt>Phòng ban</dt><dd><?=e($user['department_name']?:'Không áp dụng')?></dd><dt>Trạng thái</dt><dd>Đang hoạt động</dd></dl></div><?php endif?>
+<?php elseif ($page === 'account'): ?>
+
+    <?php require __DIR__ . '/account.php'; ?>
+
+<?php endif; ?>
 </main><footer class="page-footer">UIT FIXED <span>Hệ thống quản lý sự cố cơ sở vật chất</span></footer></div><dialog id="modal"><div class="modal-heading"><h2 id="modal-title"></h2><button class="icon-button" data-close aria-label="Đóng">×</button></div><div id="modal-content"></div></dialog><div id="toast" role="status"></div></body></html>

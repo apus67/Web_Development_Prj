@@ -87,10 +87,81 @@ class ApiController {
             $u=DB::one('SELECT * FROM users WHERE email=?',[$email]);
             if (!$u || !password_verify((string)($d['password']??''),$u['password']) || !$u['is_active']) { DB::insert('login_attempts',['identity_hash'=>$identity]); fail('Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.',401); }
             DB::query('DELETE FROM login_attempts WHERE identity_hash=?',[$identity]);
-            session_regenerate_id(true); $_SESSION['user_id']=$u['id']; $_SESSION['csrf']=bin2hex(random_bytes(32));
+            // Tạo phiên đăng nhập mới
+
+            session_regenerate_id(true);
+
+            $_SESSION['user_id'] = $u['id'];
+
+            $_SESSION['csrf'] = bin2hex(
+                random_bytes(32)
+            );
+
+            // Dùng để vô hiệu hóa phiên cũ
+            // sau khi mật khẩu thay đổi
+
+            $_SESSION['auth_marker'] = hash(
+                'sha256',
+                $u['password']
+            );
             return ['redirect'=>url($u['role']==='ADMIN'?'dashboard':'reports')];
         }
         $u=User::requireRole();
+        // ==========================================
+        // API ĐỔI MẬT KHẨU CÁ NHÂN
+        // ==========================================
+
+        if ($route === 'account/password') {
+
+            // Chỉ chấp nhận POST
+
+            if ($method !== 'POST') {
+
+                fail(
+                    'Phương thức không được hỗ trợ.',
+                    405
+                );
+            }
+
+            if (!is_array($d)) {
+
+                fail(
+                    'Dữ liệu gửi lên không hợp lệ.',
+                    422
+                );
+            }
+
+            // Đổi mật khẩu của chính tài khoản
+            // đang đăng nhập
+
+            User::changePassword(
+                (int) $u['id'],
+                $d
+            );
+
+            // Xóa phiên đăng nhập hiện tại
+
+            $_SESSION = [];
+
+            session_regenerate_id(true);
+
+            $_SESSION['csrf'] = bin2hex(
+                random_bytes(32)
+            );
+
+            // Trả kết quả về frontend
+
+            return [
+
+                'message' =>
+                    'Đổi mật khẩu thành công.',
+
+                'redirect' => url(
+                    'login',
+                    ['password_changed' => 1]
+                )
+            ];
+        }
         if ($method==='GET' && $route==='notifications') {
             session_write_close();
             Notifications::reminders();
