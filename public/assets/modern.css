@@ -1,0 +1,2375 @@
+/* =====================================
+   01. BẢNG MÀU GIAO DIỆN UIT FIXED
+   ===================================== */
+
+:root {
+    --canvas: #f4f7fc;
+    --surface: #ffffff;
+
+    --ink: #192e50;
+    --muted: #64748b;
+    --line: #e2e8f0;
+
+    --accent: #4167c9;
+    --hover: #3155b5;
+    --tint: #eef3ff;
+
+    --radius: 14px;
+
+    --shadow: 0 4px 16px rgba(20, 40, 80, 0.05);
+    --lift: 0 8px 24px rgba(20, 40, 80, 0.10);
+}
+
+body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =====================================
+   02. SIDEBAR
+   ===================================== */
+
+.sidebar {
+    background: linear-gradient(
+        180deg,
+        #233b70 0%,
+        #192e58 100%
+    );
+
+    border-right: none;
+
+    box-shadow:
+        4px 0 18px rgba(15, 23, 42, 0.08);
+}
+
+@media (min-width: 1161px) {
+    :root {
+        --rail: 250px;
+    }
+}
+
+/* Logo thương hiệu */
+
+.sidebar .brand {
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar .brand img {
+    width: 42px;
+    height: 42px;
+
+    background: #ffffff;
+
+    padding: 5px;
+    border-radius: 12px;
+
+    object-fit: contain;
+}
+
+.sidebar .brand-light {
+    color: #b7cdf8;
+    font-weight: 400;
+}
+
+/* Tiêu đề nhóm menu */
+
+.sidebar .sidebar-caption {
+    color: #a8bde5;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+
+    margin-top: 30px;
+    margin-bottom: 12px;
+}
+
+/* Các lựa chọn trong menu */
+
+.sidebar .nav-item {
+    color: #dbe6fa;
+
+    padding: 13px 15px;
+    margin: 5px 0;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Khi di chuột vào menu */
+
+.sidebar .nav-item:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+/* Menu đang được chọn */
+
+.sidebar .nav-item.active {
+    background: #4167c9;
+    color: #ffffff;
+    font-weight: 600;
+
+    box-shadow:
+        inset 3px 0 0 #b6ceff,
+        0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Icon menu */
+
+.sidebar .nav-icon {
+    color: inherit;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar .glyph {
+    color: inherit;
+    width: 20px;
+    height: 20px;
+}
+
+/* Đường phân cách */
+
+.sidebar .nav-divider {
+    background: rgba(255, 255, 255, 0.15);
+
+    height: 1px;
+    margin: 22px 10px;
+}
+
+/* Phần thông tin trường */
+
+.sidebar .school-mark {
+    color: #ffffff;
+}
+
+.sidebar .sidebar-bottom p {
+    color: #d9e5fa;
+}
+
+.sidebar .sidebar-bottom small {
+    color: #a9bedf;
+}
+
+.sidebar #close-menu {
+    color: #ffffff;
+}
+
+.sidebar #close-menu:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* =====================================
+   03. TOPBAR
+   ===================================== */
+
+.topbar {
+    background: #ffffff;
+
+    border-bottom: 1px solid #e5eaf2;
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.025);
+}
+
+@media (min-width: 931px) {
+    .topbar {
+        height: 76px;
+        padding: 0 32px;
+    }
+}
+
+.breadcrumb {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Avatar người dùng */
+
+.topbar .avatar {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e8efff;
+    color: #365fc5;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.user-menu {
+    gap: 14px;
+}
+
+.user-menu strong {
+    color: #192e50;
+    font-size: 14px;
+}
+
+.user-menu small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Nút thông báo */
+
+.topbar .icon-button {
+    border-radius: 12px;
+
+    color: #536583;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.topbar .icon-button:hover {
+    background: #eef3ff;
+    color: #4167c9;
+}
+
+/* Nút đăng xuất */
+
+.topbar .logout {
+    color: #c24141;
+
+    font-weight: 500;
+    border-radius: 10px;
+
+    transition: background 0.2s ease;
+}
+
+.topbar .logout:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* =====================================
+   04. MAIN CONTENT
+   ===================================== */
+
+@media (min-width: 931px) {
+    .main-content {
+        padding: 32px;
+    }
+}
+
+.page-heading {
+    margin-bottom: 26px;
+}
+
+.page-heading h1 {
+    color: #192e50;
+
+    font-size: clamp(24px, 2.3vw, 32px);
+    font-weight: 700;
+
+    letter-spacing: -0.7px;
+    line-height: 1.35;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Các khối nội dung */
+
+.panel {
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+
+    box-shadow:
+        0 4px 16px rgba(20, 40, 80, 0.045);
+}
+
+.panel-title {
+    color: #192e50;
+    font-weight: 600;
+}
+
+/* =====================================
+   05. BUTTON
+   ===================================== */
+
+.btn {
+    border-radius: 11px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.btn.primary {
+    background: #4167c9;
+    color: #ffffff;
+
+    box-shadow:
+        0 4px 10px rgba(65, 103, 201, 0.18);
+}
+
+.btn.primary:hover {
+    background: #3155b5;
+
+    box-shadow:
+        0 6px 14px rgba(65, 103, 201, 0.24);
+}
+
+.btn.secondary {
+    background: #ffffff;
+    color: #334155;
+
+    border: 1px solid #dce4ef;
+}
+
+.btn.secondary:hover {
+    background: #f1f5f9;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   06. INPUT - SELECT - TEXTAREA
+   ===================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="date"],
+input[type="datetime-local"],
+input:not([type]),
+select,
+textarea {
+    background-color: #ffffff;
+
+    border: 1px solid #dce4ef;
+    border-radius: 11px;
+
+    color: #192e50;
+
+    font-size: 14px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #4167c9;
+
+    outline: 3px solid rgba(65, 103, 201, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #8492a6;
+}
+
+/* =====================================
+   07. DASHBOARD ADMIN
+   ===================================== */
+
+body[data-role="ADMIN"] .stat-card {
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 18px;
+
+    padding: 22px;
+
+    box-shadow:
+        0 4px 16px rgba(20, 40, 80, 0.05);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+body[data-role="ADMIN"] .stat-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+body[data-role="ADMIN"] .stat-card b {
+    font-size: 34px;
+    font-weight: 700;
+
+    color: #192e50;
+
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-role="ADMIN"] .stat-card small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+body[data-role="ADMIN"] .stat-icon {
+    background: #eaf1ff;
+    color: #4167c9;
+
+    border-radius: 12px;
+}
+
+@media (hover: hover)
+and (prefers-reduced-motion: no-preference) {
+
+    body[data-role="ADMIN"] .stat-card:hover {
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 10px 25px rgba(20, 40, 80, 0.10);
+    }
+}
+
+/* =====================================
+   08. FILTERS
+   ===================================== */
+
+.filters {
+    background: #f8faff;
+
+    padding: 20px 24px;
+
+    border-bottom: 1px solid #e8edf5;
+
+    gap: 12px;
+}
+
+.filters input,
+.filters select {
+    min-height: 46px;
+
+    background-color: #ffffff;
+
+    border-radius: 11px;
+}
+
+.tabs {
+    background: #ffffff;
+
+    border-bottom: 1px solid #e5eaf2;
+
+    gap: 24px;
+}
+
+.tabs button {
+    color: #64748b;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: color 0.2s ease;
+}
+
+.tabs button:hover {
+    color: #4167c9;
+}
+
+.tabs button.selected {
+    color: #4167c9;
+
+    font-weight: 600;
+
+    border-bottom: 3px solid #4167c9;
+}
+
+/* =====================================
+   09. RESPONSIVE
+   ===================================== */
+
+@media (max-width: 600px) {
+
+    .main-content {
+        padding: 18px 14px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        border-radius: 14px;
+    }
+
+    .filters {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .filters input,
+    .filters select {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+
+    body[data-role="ADMIN"] .stat-card {
+        padding: 16px;
+    }
+
+    body[data-role="ADMIN"] .stat-card b {
+        font-size: 28px;
+    }
+
+    .tabs {
+        gap: 18px;
+        padding: 0 16px;
+    }
+
+    .tabs button {
+        font-size: 13px;
+    }
+}
+
+/* =====================================
+   10. SIDEBAR OPTIMIZATION
+   ===================================== */
+
+@media (min-width: 1161px) {
+    :root {
+        --rail: 274px;
+    }
+}
+
+.sidebar {
+    padding: 22px 16px;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        rgba(255, 255, 255, 0.22)
+        transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+}
+
+.sidebar .nav-item {
+    padding: 11px 12px;
+    margin: 3px 0;
+    gap: 11px;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.sidebar .nav-icon {
+    flex-shrink: 0;
+    width: 20px;
+}
+
+.sidebar .sidebar-caption {
+    margin-top: 24px;
+    margin-bottom: 10px;
+}
+
+.sidebar .nav-divider {
+    margin: 16px 10px;
+}
+
+.sidebar .sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 12px 0;
+}
+
+.sidebar .school-mark {
+    font-size: 24px;
+}
+
+.sidebar .sidebar-bottom p {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sidebar .sidebar-bottom small {
+    font-size: 11px;
+}
+
+/* =====================================
+   11. STATUS BADGES
+   ===================================== */
+
+body[data-role] .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+    border: 1px solid transparent;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    white-space: nowrap;
+}
+
+/* Dấu tròn trạng thái */
+
+#report-list .badge::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+
+    flex-shrink: 0;
+}
+
+/* Hoàn thành */
+
+body[data-role] .badge.green {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #bbf7d0;
+}
+
+/* Đã phân công */
+
+body[data-role] .badge.blue {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+/* Đang xử lý */
+
+body[data-role] .badge.purple {
+    background: #f3e8ff;
+    color: #7e22ce;
+    border-color: #e9d5ff;
+}
+
+/* Đã sửa - chờ xác nhận */
+
+body[data-role] .badge.teal {
+    background: #ccfbf1;
+    color: #0f766e;
+    border-color: #99f6e4;
+}
+
+/* Chờ duyệt */
+
+body[data-role] .badge.orange {
+    background: #ffedd5;
+    color: #c2410c;
+    border-color: #fed7aa;
+    border-style: solid;
+}
+
+/* Từ chối */
+
+body[data-role] .badge.red {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+/* Đã hủy */
+
+body[data-role] .badge.gray {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #e2e8f0;
+}
+
+/* Khẩn cấp */
+
+body[data-role] .badge.critical {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+    font-weight: 700;
+}
+
+/* Mức độ cao */
+
+body[data-role] .badge.high {
+    background: #ffedd5;
+    color: #c2410c;
+    border-color: #fdba74;
+}
+
+/* Mức độ trung bình */
+
+body[data-role] .badge.yellow {
+    background: #fef9c3;
+    color: #854d0e;
+    border-color: #fde68a;
+}
+
+/* =====================================
+   12. DASHBOARD KPI
+   ===================================== */
+
+body[data-role="ADMIN"] .stats-grid {
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+body[data-role="ADMIN"] .stats-grid .stat-card {
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 22px;
+
+    background: #ffffff;
+
+    border: 1px solid #e9eef5;
+    border-radius: 18px;
+
+    box-shadow:
+        0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+/* Thanh màu trên mỗi thẻ */
+
+body[data-role="ADMIN"] .stats-grid .stat-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 4px;
+
+    background: var(--kpi-color);
+}
+
+/* Tổng báo cáo */
+
+.stats-grid .stat-card:nth-child(1) {
+    --kpi-color: #4167c9;
+    --kpi-background: #eaf0ff;
+}
+
+/* Chờ duyệt */
+
+.stats-grid .stat-card:nth-child(2) {
+    --kpi-color: #c86409;
+    --kpi-background: #fff3df;
+}
+
+/* Đang xử lý */
+
+.stats-grid .stat-card:nth-child(3) {
+    --kpi-color: #7c3aed;
+    --kpi-background: #f3e8ff;
+}
+
+/* Đã hoàn thành */
+
+.stats-grid .stat-card:nth-child(4) {
+    --kpi-color: #059669;
+    --kpi-background: #dcfce7;
+}
+
+/* Khung icon */
+
+body[data-role="ADMIN"] .stats-grid .stat-icon {
+    width: 44px;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    background: var(--kpi-background);
+    color: var(--kpi-color);
+}
+
+/* Icon SVG */
+
+body[data-role="ADMIN"] .stats-grid .stat-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* Số liệu */
+
+body[data-role="ADMIN"] .stats-grid .stat-card b {
+    font-size: 36px;
+    font-weight: 700;
+
+    color: #192e50;
+
+    margin: 12px 0 8px;
+}
+
+/* Nhãn */
+
+body[data-role="ADMIN"] .stats-grid .stat-label {
+    font-size: 14px;
+    font-weight: 500;
+
+    color: #536583;
+}
+
+/* Hiệu ứng rê chuột */
+
+@media (hover: hover)
+and (prefers-reduced-motion: no-preference) {
+
+    body[data-role="ADMIN"] .stats-grid .stat-card:hover {
+        transform: translateY(-4px);
+
+        box-shadow:
+            0 12px 24px rgba(20, 40, 80, 0.09);
+
+        border-color: var(--kpi-color);
+    }
+}
+
+/* =====================================
+   13. DASHBOARD TOOLBAR
+   ===================================== */
+
+body[data-page="dashboard"] .toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+
+    padding: 18px 22px;
+
+    margin-top: 0;
+    margin-bottom: 12px;
+
+    box-shadow:
+        0 3px 12px rgba(15, 23, 42, 0.035);
+}
+
+body[data-page="dashboard"] .toolbar label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    margin: 0;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    color: #536583;
+}
+
+body[data-page="dashboard"] .toolbar select {
+    min-height: 44px;
+
+    min-width: 180px;
+
+    margin: 0;
+
+    background-color: #ffffff;
+    border: 1px solid #dce4ef;
+
+    border-radius: 10px;
+}
+
+body[data-page="dashboard"] .toolbar .btn {
+    min-height: 44px;
+
+    margin: 0;
+
+    background: #4167c9;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 10px;
+}
+
+body[data-page="dashboard"] .toolbar .btn:hover {
+    background: #3155b5;
+}
+
+#dashboard-status {
+    color: #64748b;
+
+    font-size: 12px;
+
+    margin: 12px 0 18px;
+}
+
+/* =====================================
+   14. REPORT TABLE
+   ===================================== */
+
+#report-list table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#report-list thead th {
+    background: #f4f7fc;
+
+    color: #536583;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+
+    padding: 14px 20px;
+
+    border-bottom: 1px solid #e5eaf2;
+}
+
+#report-list tbody td {
+    padding: 17px 20px;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid #edf1f7;
+
+    color: #334155;
+}
+
+#report-list tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+#report-list tbody tr:hover {
+    background: #f6f9ff;
+}
+
+#report-list tbody td strong {
+    color: #192e50;
+
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+#report-list tbody td small {
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    color: #64748b;
+}
+
+#report-list tbody td:last-child a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 13px;
+
+    background: #eef3ff;
+    color: #365fc5;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    border-radius: 9px;
+
+    white-space: nowrap;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+#report-list tbody td:last-child a:hover {
+    background: #4167c9;
+    color: #ffffff;
+}
+
+@media (max-width: 1100px) {
+
+    #report-list tbody td,
+    #report-list thead th {
+        padding: 14px 12px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    body[data-page="dashboard"] .toolbar label,
+    body[data-page="dashboard"] .toolbar select,
+    body[data-page="dashboard"] .toolbar .btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body[data-role="ADMIN"] .stats-grid {
+        gap: 12px;
+    }
+
+    body[data-role="ADMIN"] .stats-grid .stat-card {
+        padding: 16px;
+    }
+
+    body[data-role="ADMIN"] .stats-grid .stat-card b {
+        font-size: 28px;
+    }
+}
+
+/* =====================================
+   15. PERSONAL STATISTICS
+   ===================================== */
+
+.personal-overview {
+    width: 100%;
+
+    margin-top: 4px;
+    margin-bottom: 24px;
+}
+
+.personal-stats {
+    display: grid;
+
+    grid-template-columns: repeat(
+        5,
+        minmax(0, 1fr)
+    );
+
+    gap: 16px;
+
+    width: 100%;
+}
+
+.personal-loading {
+    grid-column: 1 / -1;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+
+    text-align: center;
+
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* =====================================
+   16. PERSONAL STAT CARD
+   ===================================== */
+
+.personal-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    min-width: 0;
+    min-height: 158px;
+
+    padding: 19px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 17px;
+
+    box-shadow:
+        0 4px 16px rgba(20, 40, 80, 0.045);
+
+    text-align: left;
+
+    font-family: inherit;
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+}
+
+/* Thanh màu phía trên */
+
+.personal-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 4px;
+
+    background: var(--personal-color);
+}
+
+/* Phần tiêu đề và icon */
+
+.personal-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.personal-card-title {
+    font-size: 14px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    color: #536583;
+}
+
+/* Số liệu */
+
+.personal-card-value {
+    display: block;
+
+    margin-top: 12px;
+    margin-bottom: 7px;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    line-height: 1.15;
+
+    letter-spacing: -0.8px;
+
+    color: #192e50;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mô tả bên dưới */
+
+.personal-card-description {
+    display: block;
+
+    margin-top: auto;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.5;
+
+    color: #64748b;
+}
+
+/* =====================================
+   17. PERSONAL STAT COLORS
+   ===================================== */
+
+/* Tổng báo cáo */
+
+.personal-blue {
+    --personal-color: #4167c9;
+    --personal-background: #eaf0ff;
+}
+
+/* Chờ duyệt / Chờ tiếp nhận */
+
+.personal-orange {
+    --personal-color: #c86409;
+    --personal-background: #fff1dd;
+}
+
+/* Đang xử lý */
+
+.personal-purple {
+    --personal-color: #7c3aed;
+    --personal-background: #f3e8ff;
+}
+
+/* Chờ xác nhận */
+
+.personal-teal {
+    --personal-color: #0f8b83;
+    --personal-background: #ccfbf1;
+}
+
+/* Hoàn thành */
+
+.personal-green {
+    --personal-color: #059669;
+    --personal-background: #dcfce7;
+}
+
+/* Khung icon */
+
+.personal-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    background: var(--personal-background);
+
+    color: var(--personal-color);
+}
+
+.personal-card-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* =====================================
+   18. PERSONAL STAT INTERACTION
+   ===================================== */
+
+@media (hover: hover)
+and (prefers-reduced-motion: no-preference) {
+
+    .personal-card:hover {
+
+        transform: translateY(-4px);
+
+        border-color: var(--personal-color);
+
+        box-shadow:
+            0 12px 24px rgba(20, 40, 80, 0.10);
+    }
+}
+
+/* Thẻ đang được lựa chọn */
+
+.personal-card[aria-pressed="true"] {
+    border-color: var(--personal-color);
+
+    box-shadow:
+        0 0 0 1px var(--personal-color),
+        0 5px 16px rgba(20, 40, 80, 0.06);
+}
+
+.personal-card[aria-pressed="true"]
+.personal-card-value {
+    color: var(--personal-color);
+}
+
+/* Khi sử dụng bàn phím */
+
+.personal-card:focus-visible {
+    outline: 3px solid #93b4ff;
+    outline-offset: 4px;
+}
+
+/* Dòng hướng dẫn */
+
+.personal-stats-note {
+    margin-top: 12px;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: #64748b;
+}
+
+/* =====================================
+   19. PERSONAL STAT RESPONSIVE
+   ===================================== */
+
+@media (max-width: 1350px) {
+
+    .personal-stats {
+        gap: 12px;
+    }
+
+    .personal-card {
+        padding: 16px;
+        min-height: 150px;
+    }
+
+    .personal-card-title {
+        font-size: 13px;
+    }
+
+    .personal-card-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .personal-card-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .personal-card-value {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 1150px) {
+
+    .personal-stats {
+        grid-template-columns: repeat(
+            3,
+            minmax(0, 1fr)
+        );
+    }
+}
+
+@media (max-width: 650px) {
+
+    .personal-stats {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+        gap: 12px;
+    }
+
+    .personal-card:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .personal-card {
+        min-height: 140px;
+        padding: 16px;
+    }
+
+    .personal-card-value {
+        font-size: 28px;
+    }
+
+    .personal-card-description {
+        font-size: 11px;
+    }
+
+    .personal-card-title {
+        font-size: 13px;
+    }
+
+    .personal-overview {
+        margin-bottom: 18px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .personal-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =====================================
+   20. DEADLINE COLORS
+   ===================================== */
+
+/* Còn hạn */
+
+.deadline-normal {
+    --deadline-color: #15803d;
+    --deadline-bg: #f0fdf4;
+    --deadline-border: #bbf7d0;
+}
+
+/* Sắp đến hạn */
+
+.deadline-soon {
+    --deadline-color: #b45309;
+    --deadline-bg: #fffbeb;
+    --deadline-border: #fde68a;
+}
+
+/* Quá hạn */
+
+.deadline-overdue {
+    --deadline-color: #b91c1c;
+    --deadline-bg: #fef2f2;
+    --deadline-border: #fecaca;
+}
+
+/* Chưa thiết lập */
+
+.deadline-none {
+    --deadline-color: #64748b;
+    --deadline-bg: #f1f5f9;
+    --deadline-border: #e2e8f0;
+}
+
+/* Đã sửa */
+
+.deadline-resolved {
+    --deadline-color: #0f766e;
+    --deadline-bg: #f0fdfa;
+    --deadline-border: #99f6e4;
+}
+
+/* Hoàn thành */
+
+.deadline-completed {
+    --deadline-color: #15803d;
+    --deadline-bg: #f0fdf4;
+    --deadline-border: #bbf7d0;
+}
+
+/* =====================================
+   21. DEADLINE TABLE
+   ===================================== */
+
+.staff-deadline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 7px;
+
+    margin-top: 8px;
+}
+
+.deadline-date {
+    display: block;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    line-height: 1.5;
+
+    color: #475569;
+}
+
+.deadline-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    border-radius: 9px;
+
+    background: var(--deadline-bg);
+
+    color: var(--deadline-color);
+
+    border: 1px solid var(--deadline-border);
+}
+
+.deadline-badge svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+}
+
+.deadline-overdue .deadline-date {
+    color: #b91c1c;
+
+    font-weight: 600;
+}
+
+.deadline-soon .deadline-date {
+    color: #b45309;
+
+    font-weight: 600;
+}
+
+/* =====================================
+   22. DEADLINE ROW ALERT
+   ===================================== */
+
+/* Công việc quá hạn */
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-overdue {
+    background: #fff7f7;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-overdue
+td:first-child {
+    box-shadow: inset 4px 0 0 #ef4444;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-overdue:hover {
+    background: #feecec;
+}
+
+/* Công việc sắp đến hạn */
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-soon {
+    background: #fffdf5;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-soon
+td:first-child {
+    box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+body[data-role="TECH_STAFF"]
+#report-list tbody tr.staff-row-soon:hover {
+    background: #fff7df;
+}
+
+/* =====================================
+   23. DEADLINE DETAIL ALERT
+   ===================================== */
+
+.staff-deadline-alert {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 16px;
+
+    padding: 20px 22px;
+
+    margin-bottom: 22px;
+
+    border-radius: 16px;
+
+    background: var(--deadline-bg);
+
+    border: 1px solid var(--deadline-border);
+
+    border-left: 5px solid var(--deadline-color);
+}
+
+/* Khung icon */
+
+.deadline-alert-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    background: #ffffff;
+
+    border-radius: 13px;
+
+    color: var(--deadline-color);
+
+    box-shadow:
+        0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.deadline-alert-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+/* Nội dung */
+
+.deadline-alert-content {
+    min-width: 0;
+
+    flex: 1;
+}
+
+.deadline-alert-content h3 {
+    margin: 0 0 7px;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    color: var(--deadline-color);
+}
+
+.deadline-alert-content p {
+    margin: 4px 0;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: #475569;
+}
+
+.deadline-alert-content strong {
+    color: var(--deadline-color);
+
+    font-weight: 600;
+}
+
+/* =====================================
+   24. DEADLINE RESPONSIVE
+   ===================================== */
+
+@media (max-width: 700px) {
+
+    .staff-deadline {
+        align-items: flex-end;
+
+        margin-top: 6px;
+    }
+
+    .deadline-date {
+        font-size: 11px;
+    }
+
+    .deadline-badge {
+        font-size: 11px;
+
+        padding: 5px 8px;
+    }
+
+    .staff-deadline-alert {
+        padding: 16px;
+
+        gap: 12px;
+
+        border-radius: 13px;
+    }
+
+    .deadline-alert-icon {
+        width: 38px;
+        height: 38px;
+
+        border-radius: 10px;
+    }
+
+    .deadline-alert-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .deadline-alert-content h3 {
+        font-size: 15px;
+    }
+
+    .deadline-alert-content p {
+        font-size: 13px;
+    }
+}
+
+/* =====================================
+   25. FIX DEADLINE ICON
+   ===================================== */
+
+.staff-deadline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.staff-deadline .deadline-svg {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px;
+    max-width: 15px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.deadline-alert-icon .deadline-svg {
+    width: 24px !important;
+    height: 24px !important;
+    flex-shrink: 0;
+}
+
+.staff-deadline .deadline-date {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.staff-deadline .deadline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    width: fit-content;
+
+    padding: 5px 10px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Còn hạn */
+
+.staff-deadline.deadline-normal .deadline-badge {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+/* Sắp đến hạn */
+
+.staff-deadline.deadline-soon .deadline-badge {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+/* Quá hạn */
+
+.staff-deadline.deadline-overdue .deadline-badge {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* Chưa thiết lập */
+
+.staff-deadline.deadline-none .deadline-badge {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+
+/* =====================================
+   26. ACCOUNT LAYOUT
+   ===================================== */
+
+.account-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 0.9fr)
+        minmax(0, 1.3fr);
+
+    gap: 24px;
+
+    align-items: start;
+
+    width: 100%;
+}
+
+.account-card {
+    min-width: 0;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 20px;
+
+    padding: 28px;
+
+    box-shadow:
+        0 5px 20px rgba(20, 40, 80, 0.045);
+}
+
+.account-divider {
+    height: 1px;
+
+    background: #e8edf5;
+
+    margin: 24px 0;
+}
+
+.account-section-title {
+    margin: 0 0 20px;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    color: #192e50;
+}
+
+/* =====================================
+   27. ACCOUNT PROFILE
+   ===================================== */
+
+.account-profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    padding-top: 8px;
+}
+
+.account-avatar {
+    width: 86px;
+    height: 86px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        #4167c9,
+        #254ba8
+    );
+
+    color: #ffffff;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    margin-bottom: 16px;
+
+    box-shadow:
+        0 0 0 6px #edf3ff,
+        0 8px 20px rgba(65, 103, 201, 0.15);
+}
+
+.account-profile-header h2 {
+    margin: 6px 0;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #192e50;
+
+    overflow-wrap: anywhere;
+}
+
+.account-email {
+    margin: 0 0 14px;
+
+    color: #64748b;
+
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+.account-role {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 16px;
+
+    border-radius: 30px;
+
+    background: #eaf0ff;
+
+    color: #365fc5;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   28. ACCOUNT ROLE COLORS
+   ===================================== */
+
+/* Sinh viên */
+
+body[data-role="STUDENT"] .account-avatar {
+    background: linear-gradient(
+        135deg,
+        #5278df,
+        #315ac2
+    );
+}
+
+/* Kỹ thuật viên */
+
+body[data-role="TECH_STAFF"] .account-avatar {
+    background: linear-gradient(
+        135deg,
+        #0d9488,
+        #0f766e
+    );
+
+    box-shadow:
+        0 0 0 6px #e3faf6;
+}
+
+body[data-role="TECH_STAFF"] .account-role {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+/* Quản trị viên */
+
+body[data-role="ADMIN"] .account-avatar {
+    background: linear-gradient(
+        135deg,
+        #314e87,
+        #192e58
+    );
+}
+
+body[data-role="ADMIN"] .account-role {
+    background: #e8edf8;
+    color: #233b70;
+}
+
+/* =====================================
+   29. ACCOUNT INFORMATION
+   ===================================== */
+
+.account-information {
+    margin: 0;
+}
+
+.account-information-row {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid #edf1f7;
+}
+
+.account-information-row:last-child {
+    border-bottom: none;
+}
+
+.account-information-row dt {
+    font-size: 13px;
+    font-weight: 500;
+
+    color: #64748b;
+
+    flex-shrink: 0;
+}
+
+.account-information-row dd {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #192e50;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+.account-active {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    background: #dcfce7;
+
+    color: #15803d;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    border-radius: 20px;
+}
+
+.account-active::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: #16a34a;
+
+    border-radius: 50%;
+}
+
+.account-support {
+    margin-top: 20px;
+
+    padding: 14px 16px;
+
+    background: #f5f8ff;
+
+    border-radius: 12px;
+
+    color: #536583;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+}
+
+/* =====================================
+   30. ACCOUNT SECURITY
+   ===================================== */
+
+.security-heading {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+}
+
+.security-icon {
+    width: 50px;
+    height: 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: #eaf0ff;
+    color: #4167c9;
+
+    border-radius: 14px;
+}
+
+.security-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.security-heading h2 {
+    margin: 0 0 5px;
+
+    font-size: 21px;
+    font-weight: 700;
+
+    color: #192e50;
+}
+
+.security-heading p {
+    margin: 0;
+
+    font-size: 14px;
+
+    color: #64748b;
+}
+
+.account-form-group {
+    margin-bottom: 20px;
+}
+
+.account-form-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #334155;
+}
+
+/* =====================================
+   31. PASSWORD FIELDS
+   ===================================== */
+
+.account-password-field {
+    position: relative;
+
+    width: 100%;
+}
+
+.account-password-field input {
+    width: 100%;
+
+    min-height: 48px;
+
+    margin: 0;
+
+    padding: 13px 75px 13px 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #dce4ef;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+}
+
+.account-password-field input:focus {
+    border-color: #4167c9;
+
+    outline: 3px solid rgba(65, 103, 201, 0.12);
+}
+
+.account-reveal {
+    position: absolute;
+
+    top: 50%;
+    right: 15px;
+
+    transform: translateY(-50%);
+
+    background: transparent;
+
+    border: none;
+
+    padding: 5px;
+
+    color: #4167c9;
+
+    font-family: inherit;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.account-reveal:hover {
+    color: #254ba8;
+}
+
+/* =====================================
+   32. ACCOUNT VALIDATION
+   ===================================== */
+
+.account-password-rules {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 9px 16px;
+
+    background: #f7f9fd;
+
+    border: 1px solid #e6ecf5;
+
+    border-radius: 12px;
+
+    padding: 15px 17px;
+
+    margin-top: -5px;
+    margin-bottom: 20px;
+
+    font-size: 13px;
+
+    color: #64748b;
+}
+
+.account-valid {
+    color: #15803d;
+
+    font-weight: 500;
+}
+
+.account-invalid {
+    color: #b91c1c;
+
+    font-weight: 500;
+}
+
+#account-match-message {
+    margin-top: 7px;
+
+    font-size: 13px;
+}
+
+#account-match-message:empty {
+    display: none;
+}
+
+#change-password-form .form-error:not(:empty) {
+    display: block;
+
+    background: #fef2f2;
+
+    color: #b91c1c;
+
+    border: 1px solid #fecaca;
+
+    border-radius: 11px;
+
+    padding: 13px 16px;
+
+    font-size: 13px;
+
+    margin-bottom: 18px;
+}
+
+.account-security-note {
+    padding: 14px 16px;
+
+    margin-top: 8px;
+
+    border: 1px solid #dbeafe;
+
+    background: #eff6ff;
+
+    border-radius: 12px;
+
+    color: #1e40af;
+
+    line-height: 1.6;
+
+    font-size: 13px;
+}
+
+/* =====================================
+   33. ACCOUNT ACTIONS
+   ===================================== */
+
+.account-actions {
+    display: flex;
+
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 24px;
+}
+
+.account-actions .btn {
+    min-height: 46px;
+
+    padding: 12px 22px;
+}
+
+/* =====================================
+   34. ACCOUNT RESPONSIVE
+   ===================================== */
+
+@media (max-width: 1150px) {
+
+    .account-grid {
+        grid-template-columns: 1fr;
+
+        gap: 20px;
+    }
+
+    .account-card {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .account-card {
+        padding: 20px 16px;
+
+        border-radius: 15px;
+    }
+
+    .account-avatar {
+        width: 72px;
+        height: 72px;
+
+        font-size: 28px;
+    }
+
+    .account-profile-header h2 {
+        font-size: 20px;
+    }
+
+    .account-information-row {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 6px;
+    }
+
+    .account-information-row dd {
+        text-align: left;
+    }
+
+    .account-password-rules {
+        grid-template-columns: 1fr;
+    }
+
+    .account-actions {
+        flex-direction: column-reverse;
+    }
+
+    .account-actions .btn {
+        width: 100%;
+    }
+
+    .security-heading h2 {
+        font-size: 18px;
+    }
+
+    .security-heading p {
+        font-size: 13px;
+    }
+}
+

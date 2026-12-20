@@ -14,7 +14,68 @@ class ApiController {
             if ($method!=='POST') fail('Phương thức không hỗ trợ.',405);
             if ($route==='logout') { $_SESSION=[]; session_regenerate_id(true); return ['redirect'=>url('login')]; }
             if ($route==='register') {
-                $email=User::email(textInput($d,'email',3,190)); $name=textInput($d,'full_name',2,100); $password=(string)($d['password']??''); User::password($password);
+                // Lấy thông tin đăng ký
+
+                $email = User::email(
+                    textInput($d, 'email', 3, 190)
+                );
+
+                $name = textInput(
+                    $d,
+                    'full_name',
+                    2,
+                    100
+                );
+
+                // Kiểm tra dữ liệu mật khẩu
+
+                if (
+                    !is_string($d['password'] ?? null) ||
+                    !is_string($d['confirm_password'] ?? null)
+                ) {
+                fail(
+                    'Vui lòng nhập đầy đủ mật khẩu và xác nhận mật khẩu.',
+                    422
+                );
+                }
+
+                $password = $d['password'];
+
+                $confirmPassword = $d['confirm_password'];
+
+                // Kiểm tra mật khẩu rỗng
+
+                if ($password === '' || $confirmPassword === '') {
+
+                    fail(
+                        'Vui lòng nhập đầy đủ mật khẩu.',
+                        422
+                    );
+                }
+
+                // Không chấp nhận ký tự null
+
+                if (str_contains($password, "\0")) {
+
+                    fail(
+                        'Mật khẩu chứa ký tự không hợp lệ.',
+                        422
+                    );
+                }
+
+                // Kiểm tra điều kiện mật khẩu hiện có
+
+                User::password($password);
+
+                // Kiểm tra xác nhận mật khẩu
+
+                if ($password !== $confirmPassword) {
+
+                    fail(
+                        'Mật khẩu xác nhận không khớp.',
+                        422
+                    );
+                }
                 if (DB::one('SELECT id FROM users WHERE email=?',[$email])) fail('Email đã được đăng ký.',409);
                 DB::insert('users',['email'=>$email,'password'=>password_hash($password,PASSWORD_BCRYPT,['cost'=>12]),'full_name'=>$name,'role'=>'STUDENT']);
                 return ['redirect'=>url('login',['registered'=>1])];
@@ -26,10 +87,81 @@ class ApiController {
             $u=DB::one('SELECT * FROM users WHERE email=?',[$email]);
             if (!$u || !password_verify((string)($d['password']??''),$u['password']) || !$u['is_active']) { DB::insert('login_attempts',['identity_hash'=>$identity]); fail('Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.',401); }
             DB::query('DELETE FROM login_attempts WHERE identity_hash=?',[$identity]);
-            session_regenerate_id(true); $_SESSION['user_id']=$u['id']; $_SESSION['csrf']=bin2hex(random_bytes(32));
+            // Tạo phiên đăng nhập mới
+
+            session_regenerate_id(true);
+
+            $_SESSION['user_id'] = $u['id'];
+
+            $_SESSION['csrf'] = bin2hex(
+                random_bytes(32)
+            );
+
+            // Dùng để vô hiệu hóa phiên cũ
+            // sau khi mật khẩu thay đổi
+
+            $_SESSION['auth_marker'] = hash(
+                'sha256',
+                $u['password']
+            );
             return ['redirect'=>url($u['role']==='ADMIN'?'dashboard':'reports')];
         }
         $u=User::requireRole();
+        // ==========================================
+        // API ĐỔI MẬT KHẨU CÁ NHÂN
+        // ==========================================
+
+        if ($route === 'account/password') {
+
+            // Chỉ chấp nhận POST
+
+            if ($method !== 'POST') {
+
+                fail(
+                    'Phương thức không được hỗ trợ.',
+                    405
+                );
+            }
+
+            if (!is_array($d)) {
+
+                fail(
+                    'Dữ liệu gửi lên không hợp lệ.',
+                    422
+                );
+            }
+
+            // Đổi mật khẩu của chính tài khoản
+            // đang đăng nhập
+
+            User::changePassword(
+                (int) $u['id'],
+                $d
+            );
+
+            // Xóa phiên đăng nhập hiện tại
+
+            $_SESSION = [];
+
+            session_regenerate_id(true);
+
+            $_SESSION['csrf'] = bin2hex(
+                random_bytes(32)
+            );
+
+            // Trả kết quả về frontend
+
+            return [
+
+                'message' =>
+                    'Đổi mật khẩu thành công.',
+
+                'redirect' => url(
+                    'login',
+                    ['password_changed' => 1]
+                )
+            ];
+        }
         if ($method==='GET' && $route==='notifications') {
             session_write_close();
             Notifications::reminders();
