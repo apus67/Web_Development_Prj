@@ -14,7 +14,68 @@ class ApiController {
             if ($method!=='POST') fail('Phương thức không hỗ trợ.',405);
             if ($route==='logout') { $_SESSION=[]; session_regenerate_id(true); return ['redirect'=>url('login')]; }
             if ($route==='register') {
-                $email=User::email(textInput($d,'email',3,190)); $name=textInput($d,'full_name',2,100); $password=(string)($d['password']??''); User::password($password);
+                // Lấy thông tin đăng ký
+
+                $email = User::email(
+                    textInput($d, 'email', 3, 190)
+                );
+
+                $name = textInput(
+                    $d,
+                    'full_name',
+                    2,
+                    100
+                );
+
+                // Kiểm tra dữ liệu mật khẩu
+
+                if (
+                    !is_string($d['password'] ?? null) ||
+                    !is_string($d['confirm_password'] ?? null)
+                ) {
+                fail(
+                    'Vui lòng nhập đầy đủ mật khẩu và xác nhận mật khẩu.',
+                    422
+                );
+                }
+
+                $password = $d['password'];
+
+                $confirmPassword = $d['confirm_password'];
+
+                // Kiểm tra mật khẩu rỗng
+
+                if ($password === '' || $confirmPassword === '') {
+
+                    fail(
+                        'Vui lòng nhập đầy đủ mật khẩu.',
+                        422
+                    );
+                }
+
+                // Không chấp nhận ký tự null
+
+                if (str_contains($password, "\0")) {
+
+                    fail(
+                        'Mật khẩu chứa ký tự không hợp lệ.',
+                        422
+                    );
+                }
+
+                // Kiểm tra điều kiện mật khẩu hiện có
+
+                User::password($password);
+
+                // Kiểm tra xác nhận mật khẩu
+
+                if ($password !== $confirmPassword) {
+
+                    fail(
+                        'Mật khẩu xác nhận không khớp.',
+                        422
+                    );
+                }
                 if (DB::one('SELECT id FROM users WHERE email=?',[$email])) fail('Email đã được đăng ký.',409);
                 DB::insert('users',['email'=>$email,'password'=>password_hash($password,PASSWORD_BCRYPT,['cost'=>12]),'full_name'=>$name,'role'=>'STUDENT']);
                 return ['redirect'=>url('login',['registered'=>1])];

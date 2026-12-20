@@ -102,7 +102,44 @@ if (menu) {
   $('.nav-item.active')?.setAttribute('aria-current', 'page');
 }
 $$('[data-logout]').forEach(b=>b.onclick=async()=>{try{const r=await api('logout',{});location.href=r.redirect;}catch(e){toast(e.message);}});
-const auth=$('[data-auth]');if(auth)auth.onsubmit=e=>{e.preventDefault();submit(auth,async()=>{const r=await api(auth.dataset.auth,formData(auth));location.href=r.redirect;});};
+// ==========================================
+// XỬ LÝ ĐĂNG NHẬP VÀ ĐĂNG KÝ
+// ==========================================
+
+const auth = $('[data-auth]');
+
+if (auth) {
+
+    auth.onsubmit = e => {
+
+        e.preventDefault();
+
+        // Chỉ kiểm tra xác nhận khi đăng ký
+
+        if (auth.dataset.auth === 'register') {
+
+            const valid = validateRegisterPassword();
+
+            if (!valid) {
+
+                auth.reportValidity();
+
+                return;
+            }
+        }
+
+        submit(auth, async () => {
+
+            const result = await api(
+                auth.dataset.auth,
+                formData(auth)
+            );
+
+            location.href = result.redirect;
+
+        });
+    };
+}
 let master;const getMaster=async(refresh=false)=>!refresh&&master || (master=await api('master'));
 const queryParams=new URLSearchParams(location.search);
 let listPage=1,view=role==='ADMIN'?(queryParams.get('view')||'groups'):'all',listRequest=0;
@@ -1088,3 +1125,260 @@ if (
         refreshStaffDeadlines
     );
 }
+
+// ==========================================
+// REGISTER - HIỆN / ẨN MẬT KHẨU XÁC NHẬN
+// ==========================================
+
+const confirmPasswordField = document.getElementById(
+    'confirm-password'
+);
+
+const revealConfirmButton = document.getElementById(
+    'reveal-confirm'
+);
+
+if (confirmPasswordField && revealConfirmButton) {
+
+    revealConfirmButton.addEventListener(
+        'click',
+        () => {
+
+            const show =
+                confirmPasswordField.type === 'password';
+
+            confirmPasswordField.type =
+                show ? 'text' : 'password';
+
+            revealConfirmButton.textContent =
+                show ? 'Ẩn' : 'Hiện';
+
+            revealConfirmButton.setAttribute(
+                'aria-label',
+
+                show
+                    ? 'Ẩn mật khẩu xác nhận'
+                    : 'Hiện mật khẩu xác nhận'
+            );
+
+        }
+    );
+}
+
+// ==========================================
+// REGISTER - CẬP NHẬT ĐIỀU KIỆN MẬT KHẨU
+// ==========================================
+
+function updatePasswordRule(id, valid, hasValue) {
+
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    const icon = element.querySelector('.rule-icon');
+
+    element.classList.remove(
+        'valid',
+        'invalid'
+    );
+
+    if (!hasValue) {
+
+        icon.textContent = '○';
+
+        return;
+    }
+
+    if (valid) {
+
+        element.classList.add('valid');
+
+        icon.textContent = '✓';
+
+    } else {
+
+        element.classList.add('invalid');
+
+        icon.textContent = '○';
+    }
+}
+
+// ==========================================
+// REGISTER - KIỂM TRA MẬT KHẨU
+// ==========================================
+
+function validateRegisterPassword() {
+
+    const passwordInput =
+        document.getElementById('password');
+
+    const confirmInput =
+        document.getElementById('confirm-password');
+
+    const message =
+        document.getElementById(
+            'password-match-message'
+        );
+
+    if (!passwordInput || !confirmInput || !message) {
+        return true;
+    }
+
+    const password = passwordInput.value;
+
+    const confirmation = confirmInput.value;
+
+    const hasValue = password.length > 0;
+
+    // Kiểm tra mật khẩu
+
+    const validLength =
+        Array.from(password).length >= 8;
+
+    const hasLetter =
+        /\p{L}/u.test(password);
+
+    const hasNumber =
+        /[0-9]/.test(password);
+
+    const validByteLength =
+        new TextEncoder().encode(password).length <= 72;
+
+    // Cập nhật từng điều kiện
+
+    updatePasswordRule(
+        'rule-length',
+        validLength,
+        hasValue
+    );
+
+    updatePasswordRule(
+        'rule-letter',
+        hasLetter,
+        hasValue
+    );
+
+    updatePasswordRule(
+        'rule-number',
+        hasNumber,
+        hasValue
+    );
+
+    updatePasswordRule(
+        'rule-limit',
+        validByteLength,
+        hasValue
+    );
+
+    const validPassword =
+        validLength &&
+        hasLetter &&
+        hasNumber &&
+        validByteLength;
+
+    // Reset thông báo
+
+    confirmInput.classList.remove(
+        'input-success',
+        'input-error'
+    );
+
+    message.classList.remove(
+        'match-success',
+        'match-error'
+    );
+
+    message.textContent = '';
+
+    confirmInput.setCustomValidity('');
+
+    passwordInput.setCustomValidity('');
+
+    // Kiểm tra điều kiện mật khẩu
+
+    if (hasValue && !validPassword) {
+
+        passwordInput.setCustomValidity(
+            'Mật khẩu chưa đáp ứng đủ điều kiện.'
+        );
+    }
+
+    // Chưa nhập xác nhận
+
+    if (!confirmation) {
+
+        return false;
+    }
+
+    // Hai mật khẩu không trùng nhau
+
+    if (password !== confirmation) {
+
+        confirmInput.classList.add('input-error');
+
+        message.classList.add('match-error');
+
+        message.textContent =
+            '✕ Mật khẩu xác nhận không khớp.';
+
+        confirmInput.setCustomValidity(
+            'Mật khẩu xác nhận không khớp.'
+        );
+
+        return false;
+    }
+
+    // Hai mật khẩu trùng nhau
+
+    confirmInput.classList.add('input-success');
+
+    message.classList.add('match-success');
+
+    message.textContent =
+        '✓ Mật khẩu xác nhận trùng khớp.';
+
+    return validPassword;
+}
+
+// ==========================================
+// REGISTER - REALTIME VALIDATION
+// ==========================================
+
+const registerForm = document.querySelector(
+    'form[data-auth="register"]'
+);
+
+if (registerForm) {
+
+    const registerPassword =
+        document.getElementById('password');
+
+    const registerConfirmation =
+        document.getElementById('confirm-password');
+
+    if (registerPassword && registerConfirmation) {
+
+        registerPassword.addEventListener(
+            'input',
+            validateRegisterPassword
+        );
+
+        registerConfirmation.addEventListener(
+            'input',
+            validateRegisterPassword
+        );
+
+        registerPassword.addEventListener(
+            'change',
+            validateRegisterPassword
+        );
+
+        registerConfirmation.addEventListener(
+            'change',
+            validateRegisterPassword
+        );
+
+        validateRegisterPassword();
+    }
+}
+
