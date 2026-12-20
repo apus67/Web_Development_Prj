@@ -1077,3 +1077,353 @@ body[data-page="dashboard"] .toolbar .btn:hover {
     }
 }
 
+/* =====================================
+   15. PERSONAL STATISTICS
+   ===================================== */
+
+.personal-overview {
+    width: 100%;
+
+    margin-top: 4px;
+    margin-bottom: 24px;
+}
+
+.personal-stats {
+    display: grid;
+
+    grid-template-columns: repeat(
+        5,
+        minmax(0, 1fr)
+    );
+
+    gap: 16px;
+
+    width: 100%;
+}
+
+.personal-loading {
+    grid-column: 1 / -1;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+
+    text-align: center;
+
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* =====================================
+   16. PERSONAL STAT CARD
+   ===================================== */
+
+.personal-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    min-width: 0;
+    min-height: 158px;
+
+    padding: 19px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 17px;
+
+    box-shadow:
+        0 4px 16px rgba(20, 40, 80, 0.045);
+
+    text-align: left;
+
+    font-family: inherit;
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
+}
+
+/* Thanh màu phía trên */
+
+.personal-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 4px;
+
+    background: var(--personal-color);
+}
+
+/* Phần tiêu đề và icon */
+
+.personal-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.personal-card-title {
+    font-size: 14px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    color: #536583;
+}
+
+/* Số liệu */
+
+.personal-card-value {
+    display: block;
+
+    margin-top: 12px;
+    margin-bottom: 7px;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    line-height: 1.15;
+
+    letter-spacing: -0.8px;
+
+    color: #192e50;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mô tả bên dưới */
+
+.personal-card-description {
+    display: block;
+
+    margin-top: auto;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.5;
+
+    color: #64748b;
+}
+
+/* =====================================
+   17. PERSONAL STAT COLORS
+   ===================================== */
+
+/* Tổng báo cáo */
+
+.personal-blue {
+    --personal-color: #4167c9;
+    --personal-background: #eaf0ff;
+}
+
+/* Chờ duyệt / Chờ tiếp nhận */
+
+.personal-orange {
+    --personal-color: #c86409;
+    --personal-background: #fff1dd;
+}
+
+/* Đang xử lý */
+
+.personal-purple {
+    --personal-color: #7c3aed;
+    --personal-background: #f3e8ff;
+}
+
+/* Chờ xác nhận */
+
+.personal-teal {
+    --personal-color: #0f8b83;
+    --personal-background: #ccfbf1;
+}
+
+/* Hoàn thành */
+
+.personal-green {
+    --personal-color: #059669;
+    --personal-background: #dcfce7;
+}
+
+/* Khung icon */
+
+.personal-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    background: var(--personal-background);
+
+    color: var(--personal-color);
+}
+
+.personal-card-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* =====================================
+   18. PERSONAL STAT INTERACTION
+   ===================================== */
+
+@media (hover: hover)
+and (prefers-reduced-motion: no-preference) {
+
+    .personal-card:hover {
+
+        transform: translateY(-4px);
+
+        border-color: var(--personal-color);
+
+        box-shadow:
+            0 12px 24px rgba(20, 40, 80, 0.10);
+    }
+}
+
+/* Thẻ đang được lựa chọn */
+
+.personal-card[aria-pressed="true"] {
+    border-color: var(--personal-color);
+
+    box-shadow:
+        0 0 0 1px var(--personal-color),
+        0 5px 16px rgba(20, 40, 80, 0.06);
+}
+
+.personal-card[aria-pressed="true"]
+.personal-card-value {
+    color: var(--personal-color);
+}
+
+/* Khi sử dụng bàn phím */
+
+.personal-card:focus-visible {
+    outline: 3px solid #93b4ff;
+    outline-offset: 4px;
+}
+
+/* Dòng hướng dẫn */
+
+.personal-stats-note {
+    margin-top: 12px;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: #64748b;
+}
+
+/* =====================================
+   19. PERSONAL STAT RESPONSIVE
+   ===================================== */
+
+@media (max-width: 1350px) {
+
+    .personal-stats {
+        gap: 12px;
+    }
+
+    .personal-card {
+        padding: 16px;
+        min-height: 150px;
+    }
+
+    .personal-card-title {
+        font-size: 13px;
+    }
+
+    .personal-card-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .personal-card-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .personal-card-value {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 1150px) {
+
+    .personal-stats {
+        grid-template-columns: repeat(
+            3,
+            minmax(0, 1fr)
+        );
+    }
+}
+
+@media (max-width: 650px) {
+
+    .personal-stats {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+        gap: 12px;
+    }
+
+    .personal-card:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .personal-card {
+        min-height: 140px;
+        padding: 16px;
+    }
+
+    .personal-card-value {
+        font-size: 28px;
+    }
+
+    .personal-card-description {
+        font-size: 11px;
+    }
+
+    .personal-card-title {
+        font-size: 13px;
+    }
+
+    .personal-overview {
+        margin-bottom: 18px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .personal-stats {
+        grid-template-columns: 1fr;
+    }
+}
+

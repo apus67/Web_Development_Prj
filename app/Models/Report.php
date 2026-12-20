@@ -18,6 +18,95 @@ class Report {
             $where[]="r.created_at $operator ?";$args[]=$q[$key];
         }
         if (!empty($q['urgency'])) { if ($q['urgency']==='UNSET') $where[]='r.urgency IS NULL'; else { $where[]='r.urgency=?';$args[]=$q['urgency']; } }
+        if (!empty($q['search'])) { $where[]='(r.title LIKE ? OR l.name LIKE ?)'; $args[]='%'.$q['search'].'%'; $args[]='%'.$q['search'].'%'; }
+        // ==========================================
+        // THỐNG KÊ CÁ NHÂN SINH VIÊN VÀ KỸ THUẬT VIÊN
+        // ==========================================
+
+        $personalStats = null;
+
+        if (in_array($u['role'], ['STUDENT', 'TECH_STAFF'], true)) {
+
+            // Dùng lại truy vấn đã được phân quyền
+            $statsBase = self::SELECT
+        .       ' WHERE '
+        .       implode(' AND ', $where);
+
+            // Thống kê toàn bộ dữ liệu trước khi phân trang
+            $statsSql = "
+                SELECT
+
+                    COUNT(*) AS total,
+
+                    COUNT(
+                        CASE
+                            WHEN x.status = 'PENDING'
+                            THEN 1
+                        END
+                    ) AS pending,
+
+                    COUNT(
+                        CASE
+                            WHEN x.incident_status = 'ASSIGNED'
+                            THEN 1
+                        END
+                    ) AS assigned,
+
+                    COUNT(
+                        CASE
+                            WHEN x.incident_status = 'IN_PROGRESS'
+                            THEN 1
+                        END
+                    ) AS in_progress,
+
+                    COUNT(
+                        CASE
+                            WHEN x.incident_status IN (
+                                'ASSIGNED',
+                                'IN_PROGRESS'
+                            )
+                            THEN 1
+                        END
+                    ) AS open_work,
+
+                    COUNT(
+                        CASE
+                            WHEN x.incident_status = 'RESOLVED'
+                            THEN 1
+                        END
+                    ) AS resolved,
+
+                    COUNT(
+                        CASE
+                            WHEN x.incident_status = 'CLOSED'
+                            THEN 1
+                        END
+                    ) AS closed
+
+                FROM (
+                    $statsBase
+                ) AS x
+            ";
+
+            $statsResult = DB::one($statsSql, $args);
+
+            $personalStats = [
+
+                'total' => (int) $statsResult['total'],
+
+                'pending' => (int) $statsResult['pending'],
+
+                'assigned' => (int) $statsResult['assigned'],
+
+                'in_progress' => (int) $statsResult['in_progress'],
+
+                'open_work' => (int) $statsResult['open_work'],
+
+                'resolved' => (int) $statsResult['resolved'],
+
+                'closed' => (int) $statsResult['closed']
+            ];
+        }
         if (!empty($q['status'])) {
             if ($q['status']==='REVIEW_REQUIRED') $where[]='i.needs_review=1 AND r.duplicate_of_report_id IS NULL';
             elseif ($q['status']==='OPEN_WORK') { $where[]="i.status IN ('ASSIGNED','IN_PROGRESS')"; if($u['role']==='ADMIN')$where[]='r.duplicate_of_report_id IS NULL'; }
@@ -27,12 +116,26 @@ class Report {
                 if(!$reportStatus && $u['role']==='ADMIN')$where[]='r.duplicate_of_report_id IS NULL';
             }
         }
-        if (!empty($q['search'])) { $where[]='(r.title LIKE ? OR l.name LIKE ?)'; $args[]='%'.$q['search'].'%'; $args[]='%'.$q['search'].'%'; }
+        
         $base=self::SELECT.' WHERE '.implode(' AND ',$where);
         $total=(int)DB::one('SELECT COUNT(*) total FROM ('.$base.') x',$args)['total'];
         $page=min(max(1,(int)($q['page']??1)),max(1,(int)ceil($total/10))); $offset=($page-1)*10;
         $order=($q['view']??'')==='pending'?'r.urgency IS NULL,r.urgency ASC,r.created_at ASC,r.id ASC':($u['role']==='TECH_STAFF'?'i.urgency ASC,i.deadline IS NULL,i.deadline ASC,r.id DESC':(($q['view']??'')==='incidents'?'i.urgency ASC,i.created_at DESC,i.id DESC':'r.id DESC'));
-        return ['items'=>DB::all($base." ORDER BY $order LIMIT 10 OFFSET $offset",$args),'total'=>$total,'page'=>$page,'totalPages'=>(int)ceil($total/10)];
+        return [
+
+            'items' => DB::all(
+                $base . " ORDER BY $order LIMIT 10 OFFSET $offset",
+                $args
+            ),
+
+            'total' => $total,
+
+            'page' => $page,
+
+            'totalPages' => (int) ceil($total / 10),
+
+            'personalStats' => $personalStats
+        ];
     }
     public static function detail(array $u,int $id): array {
         $r=DB::one(self::SELECT.' WHERE r.id=?',[$id]);

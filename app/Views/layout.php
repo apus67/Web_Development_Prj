@@ -3,7 +3,8 @@
 <link rel="stylesheet"
       href="assets/modern.css?v=<?=filemtime(ROOT.'/public/assets/modern.css')?>">
 </head><body data-page="<?=e($page)?>" data-role="<?=e($user['role'])?>" data-kind="<?=e($kind)?>" data-report="<?=e($_GET['id']??'')?>"><aside id="navigation" class="sidebar"><button class="icon-button" id="close-menu" aria-label="Đóng menu">×</button><a class="brand" href="<?=e(url())?>"><img src="assets/uit-logo-badge.png" alt="UIT"><span>UIT<span class="brand-light"> FIXED</span></span></a><p class="sidebar-caption">KHÔNG GIAN LÀM VIỆC</p><nav>
-<?php $nav=$user['role']==='ADMIN'?[['dashboard','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>','Tổng quan'],['reports','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M5 3h14v18H5z M9 8h6M9 12h6M9 16h4"/></svg>','Tiếp nhận & điều phối'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M3 3h9l10 10-9 9L3 12z M8 8h.1"/></svg>','Danh mục sự cố','categories'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M4 21V3h12v18M16 10h5v11H2M8 7h4M8 11h4M8 15h4"/></svg>','Phòng ban','departments'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>','Kỹ thuật viên','staff'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>','Sinh viên','students']]:[['reports','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M5 3h14v18H5z M9 8h6M9 12h6M9 16h4"/></svg>',$user['role']==='STUDENT'?'Báo cáo của tôi':'Công việc của tôi']]; if($user['role']==='STUDENT')$nav[]=['new','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M12 4v16M4 12h16"/></svg>','Tạo báo cáo']; foreach($nav as $n): ?><a class="nav-item <?=($page===$n[0]&&(!isset($n[3])||$kind===$n[3]))?'active':''?>" href="<?=e(url($n[0],isset($n[3])?['kind'=>$n[3]]:[]))?>"><span class="nav-icon"><?=$n[1]?></span><?=e($n[2])?></a><?php endforeach?><?php if($user['role']==='STUDENT'):?><a class="nav-item <?=$page==='confirmations'?'active':''?>"
+<?php $nav=$user['role']==='ADMIN'?[['dashboard','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>','Tổng quan'],['reports','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M5 3h14v18H5z M9 8h6M9 12h6M9 16h4"/></svg>','Tiếp nhận & điều phối'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M3 3h9l10 10-9 9L3 12z M8 8h.1"/></svg>','Danh mục sự cố','categories'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M4 21V3h12v18M16 10h5v11H2M8 7h4M8 11h4M8 15h4"/></svg>','Phòng ban','departments'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>','Kỹ thuật viên','staff'],['manage','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>','Sinh viên','students']]:[['reports','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M5 3h14v18H5z M9 8h6M9 12h6M9 16h4"/></svg>',$user['role']==='STUDENT'?'Báo cáo của tôi':'Công việc của tôi']]; if($user['role']==='STUDENT')$nav[]=['new','<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M12 4v16M4 12h16"/></svg>','Tạo báo cáo']; foreach($nav as $n): ?><a class="nav-item <?=($page===$n[0]&&(!isset($n[3])||$kind===$n[3]))?'active':''?>" href="<?=e(url($n[0],isset($n[3])?['kind'=>$n[3]]:[]))?>"><span class="nav-icon"><?=$n[1]?></span><?=e($n[2])?></a><?php endforeach?><?php if($user['role']==='STUDENT'):?>
+<a class="nav-item <?=$page==='confirmations'?'active':''?>"
    href="<?=e(url('confirmations'))?>">
 
     <span class="nav-icon">
@@ -65,7 +66,47 @@
 },
 'new'=>'Mô tả hiện trạng để đội ngũ kỹ thuật hỗ trợ bạn tốt hơn.','manage'=>'Cập nhật thông tin và quản lý trạng thái hoạt động.','detail'=>'Theo dõi toàn bộ hành trình tiếp nhận và khắc phục.','media'=>'Ảnh tạm chưa gắn vào báo cáo hoặc kết quả sửa chữa.','confirmations'=>'Theo dõi những sự cố bạn đã xác nhận cùng gặp.',default=>'Thông tin tài khoản và quyền truy cập của bạn.'})?></p></div><?php if($page==='reports'&&$user['role']==='STUDENT'):?><a class="btn primary" href="<?=e(url('new'))?>">＋ Tạo báo cáo</a><?php endif?><?php if($page==='manage'):?><button class="btn primary" id="create-record">＋ Thêm mới</button><?php endif?></div>
 <?php if($page==='dashboard'):?><div class="toolbar"><label>Thời gian<select id="stats-days"><option value="7">7 ngày qua</option><option value="30" selected>30 ngày qua</option><option value="90">90 ngày qua</option><option value="0">Toàn thời gian</option></select></label><label>Phạm vi phân tích<select id="stats-scope"><option value="all">Tất cả trạng thái</option><option value="active">Chờ duyệt & đã duyệt</option><option value="approved">Đã duyệt</option></select></label><button id="refresh-dashboard" class="btn secondary" type="button">Làm mới</button></div><p id="dashboard-status" class="hint" role="status"></p><div id="dashboard" aria-live="polite"><div class="loading">Đang tải thống kê…</div></div>
-<?php elseif($page==='reports'):?><div class="panel"><div class="tabs" id="queue-tabs"><?php if($user['role']==='ADMIN'):?><button data-view="groups" class="selected">Gom báo cáo tương tự</button><button data-view="pending">Danh sách thường</button><button data-view="incidents">Điều phối sự cố</button><button data-view="all">Tất cả báo cáo</button><?php else:?><span class="panel-title"><?=$user['role']==='STUDENT'?'Danh sách báo cáo':'Danh sách công việc'?></span><?php endif?></div><div class="filters"><input id="search" placeholder="Tìm tiêu đề, phòng…" aria-label="Tìm kiếm"><select id="filter-building" aria-label="Tòa nhà"><option value="">Tất cả tòa nhà</option></select><select id="filter-floor" aria-label="Tầng"><option value="">Tất cả tầng</option></select><select id="filter-status" aria-label="Trạng thái"><option value="">Tất cả trạng thái</option></select></div><div id="report-list" aria-live="polite"><div class="loading">Đang tải danh sách…</div></div></div>
+<?php elseif($page==='reports'):?>
+<?php if (in_array(
+    $user['role'],
+    ['STUDENT', 'TECH_STAFF'],
+    true
+)): ?>
+
+    <section
+        class="personal-overview"
+        aria-label="Thống kê cá nhân">
+
+        <div
+            id="personal-stats"
+            class="personal-stats"
+            aria-live="polite"
+            aria-busy="true">
+
+            <div class="personal-loading">
+                Đang tải thống kê…
+            </div>
+
+        </div>
+
+        <div class="personal-stats-note">
+
+            <?php if ($user['role'] === 'STUDENT'): ?>
+
+                Chọn một thẻ để lọc báo cáo của bạn.
+
+            <?php else: ?>
+
+                Chọn một thẻ để lọc công việc được giao.
+
+            <?php endif; ?>
+
+        </div>
+
+    </section>
+
+<?php endif; ?>
+  <div class="panel"><div class="tabs" id="queue-tabs"><?php if($user['role']==='ADMIN'):?><button data-view="groups" class="selected">Gom báo cáo tương tự</button><button data-view="pending">Danh sách thường</button><button data-view="incidents">Điều phối sự cố</button><button data-view="all">Tất cả báo cáo</button><?php else:?><span class="panel-title"><?=$user['role']==='STUDENT'?'Danh sách báo cáo':'Danh sách công việc'?></span><?php endif?></div><div class="filters"><input id="search" placeholder="Tìm tiêu đề, phòng…" aria-label="Tìm kiếm"><select id="filter-building" aria-label="Tòa nhà"><option value="">Tất cả tòa nhà</option></select><select id="filter-floor" aria-label="Tầng"><option value="">Tất cả tầng</option></select><select id="filter-status" aria-label="Trạng thái"><option value="">Tất cả trạng thái</option></select></div><div id="report-list" aria-live="polite"><div class="loading">Đang tải danh sách…</div></div></div>
 <?php elseif($page==='new'):?><div class="form-layout"><form id="report-form" class="panel form-panel"><div class="form-error" role="alert"></div><section><h2>Vị trí sự cố</h2><p class="muted">Chọn tòa nhà và phòng học cần hỗ trợ.</p><div class="form-row"><label>Tòa nhà<select name="building_id" id="building" required></select></label><label>Tầng<select id="floor"></select></label><label>Phòng / khu vực<select name="location_id" id="location" required></select></label></div></section><section><h2>Thông tin hiện trạng</h2><div class="form-row"><label>Danh mục<select name="category_id" id="category" required></select></label><label>Mức độ đề xuất<select name="urgency"><option value="">Để quản trị viên xác định</option><option value="LOW">Thấp</option><option value="MEDIUM">Trung bình</option><option value="HIGH">Cao</option><option value="CRITICAL">Khẩn cấp</option></select></label></div><label>Tiêu đề<input name="title" minlength="5" maxlength="160" required placeholder="Ví dụ: Máy chiếu phòng A205 không nhận tín hiệu"></label><label>Mô tả chi tiết<textarea name="description" minlength="10" maxlength="3000" rows="5" required placeholder="Thiết bị gặp vấn đề gì? Sự cố ảnh hưởng như thế nào?"></textarea></label><div class="form-row"><label>Ngày phát hiện (không bắt buộc)<input type="date" name="observed_day" max="<?=date('Y-m-d')?>"></label><label>Buổi phát hiện<select name="observed_period"><option value="">Không rõ</option><option value="AM">Sáng (00:00–12:00)</option><option value="PM">Chiều (12:00–24:00)</option></select></label></div><div id="duplicate-notice" aria-live="polite"></div></section><section><h2>Hình ảnh hiện trường</h2><p class="muted">Tối đa 3 ảnh JPG, PNG hoặc WebP. Mỗi ảnh không quá 5 MB.</p><div class="upload-zone"><span><svg viewBox="0 0 24 24" aria-hidden="true" class="glyph"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M15 8h.1"/></svg></span><label>Chọn ảnh minh họa<input type="file" id="report-images" accept="image/jpeg,image/png,image/webp" multiple></label></div><div class="image-grid" id="report-previews"></div></section><div class="form-actions"><a class="btn secondary" href="<?=e(url('reports'))?>">Hủy</a><button class="btn primary" type="submit">Gửi báo cáo</button></div></form><aside class="help-panel"><span class="help-icon">i</span><h2>Một báo cáo rõ ràng<br>giúp xử lý nhanh hơn</h2><p>Chọn đúng vị trí, mô tả cụ thể dấu hiệu và đính kèm ảnh hiện trường nếu có.</p><ol><li>Ban quản trị tiếp nhận và duyệt</li><li>Phân công kỹ thuật viên phù hợp</li><li>Theo dõi tiến độ ngay tại đây</li></ol><div class="help-bottom">Cảm ơn bạn đã góp phần giữ gìn môi trường học tập tại UIT.</div></aside></div>
 <?php elseif($page==='confirmations'):?><div id="confirmation-list" aria-live="polite"></div>
 <?php elseif($page==='detail'):?><div id="report-detail"><div class="loading">Đang tải chi tiết…</div></div>

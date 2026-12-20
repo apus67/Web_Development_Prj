@@ -117,6 +117,273 @@ function labelRows(container) {
     for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
   }
 }
+// ==========================================
+// ICON THỐNG KÊ CÁ NHÂN
+// ==========================================
+
+function personalStatIcon(type) {
+
+    const icons = {
+
+        total: `
+            <rect
+                x="5" y="3"
+                width="14" height="18"
+                rx="2"
+            />
+            <path d="M9 8h6M9 12h6M9 16h4"/>
+        `,
+
+        pending: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        `,
+
+        assigned: `
+            <rect
+                x="3" y="5"
+                width="18" height="16"
+                rx="2"
+            />
+            <path d="M16 3v4M8 3v4M3 10h18"/>
+            <path d="M8 15h8"/>
+        `,
+
+        progress: `
+            <path d="
+                M21 5a6 6 0 0 1-7 8
+                l-8 8-3-3 8-8
+                a6 6 0 0 1 8-7
+                l-4 4 2 2z
+            "/>
+        `,
+
+        resolved: `
+            <path d="
+                M21 11.5a8.5 8.5 0 0 1-8.5 8.5
+                H5l-3 2 1-6
+                a8.5 8.5 0 1 1 18-4.5
+            "/>
+            <path d="M8 12l3 3 5-6"/>
+        `,
+
+        closed: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8 12l3 3 5-6"/>
+        `
+    };
+
+    return `
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            ${icons[type] || icons.total}
+
+        </svg>
+    `;
+}
+// ==========================================
+// THỐNG KÊ CÁ NHÂN THEO ROLE
+// ==========================================
+
+function renderPersonalStats(stats) {
+
+    const container = $('#personal-stats');
+
+    // Admin không có khu vực này
+    if (!container) return;
+
+    if (!stats) {
+
+        container.innerHTML = `
+            <div class="personal-loading">
+                Chưa có dữ liệu thống kê.
+            </div>
+        `;
+
+        container.setAttribute('aria-busy', 'false');
+
+        return;
+    }
+
+    let cards = [];
+
+    // ======================================
+    // SINH VIÊN
+    // ======================================
+
+    if (role === 'STUDENT') {
+
+        cards = [
+
+            {
+                title: 'Tổng báo cáo',
+                value: stats.total,
+                icon: 'total',
+                theme: 'blue',
+                filter: '',
+                description: 'Báo cáo của bạn'
+            },
+
+            {
+                title: 'Chờ duyệt',
+                value: stats.pending,
+                icon: 'pending',
+                theme: 'orange',
+                filter: 'PENDING',
+                description: 'Chờ quản trị viên'
+            },
+
+            {
+                title: 'Đang xử lý',
+                value: stats.open_work,
+                icon: 'progress',
+                theme: 'purple',
+                filter: 'OPEN_WORK',
+                description: 'Đã giao hoặc đang sửa'
+            },
+
+            {
+                title: 'Chờ xác nhận',
+                value: stats.resolved,
+                icon: 'resolved',
+                theme: 'teal',
+                filter: 'RESOLVED',
+                description: 'Đã sửa, chưa đóng'
+            },
+
+            {
+                title: 'Hoàn thành',
+                value: stats.closed,
+                icon: 'closed',
+                theme: 'green',
+                filter: 'CLOSED',
+                description: 'Sự cố đã đóng'
+            }
+        ];
+    }
+
+    // ======================================
+    // KỸ THUẬT VIÊN
+    // ======================================
+
+    if (role === 'TECH_STAFF') {
+
+        cards = [
+
+            {
+                title: 'Tổng công việc',
+                value: stats.total,
+                icon: 'total',
+                theme: 'blue',
+                filter: '',
+                description: 'Công việc của bạn'
+            },
+
+            {
+                title: 'Chờ tiếp nhận',
+                value: stats.assigned,
+                icon: 'assigned',
+                theme: 'orange',
+                filter: 'ASSIGNED',
+                description: 'Công việc mới được giao'
+            },
+
+            {
+                title: 'Đang xử lý',
+                value: stats.in_progress,
+                icon: 'progress',
+                theme: 'purple',
+                filter: 'IN_PROGRESS',
+                description: 'Đang tiến hành sửa chữa'
+            },
+
+            {
+                title: 'Chờ xác nhận',
+                value: stats.resolved,
+                icon: 'resolved',
+                theme: 'teal',
+                filter: 'RESOLVED',
+                description: 'Đã sửa, chưa đóng'
+            },
+
+            {
+                title: 'Hoàn thành',
+                value: stats.closed,
+                icon: 'closed',
+                theme: 'green',
+                filter: 'CLOSED',
+                description: 'Công việc đã đóng'
+            }
+        ];
+    }
+
+    const selectedStatus = $('#filter-status').value;
+
+    // Tạo giao diện từng thẻ
+
+    container.innerHTML = cards.map(card => `
+
+        <button
+            type="button"
+            class="personal-card personal-${card.theme}"
+            data-personal-status="${card.filter}"
+            aria-pressed="${selectedStatus === card.filter}">
+
+            <span class="personal-card-top">
+
+                <span class="personal-card-title">
+                    ${card.title}
+                </span>
+
+                <span class="personal-card-icon">
+                    ${personalStatIcon(card.icon)}
+                </span>
+
+            </span>
+
+            <strong class="personal-card-value">
+                ${Number(card.value || 0).toLocaleString('vi-VN')}
+            </strong>
+
+            <span class="personal-card-description">
+                ${card.description}
+            </span>
+
+        </button>
+
+    `).join('');
+
+    container.setAttribute('aria-busy', 'false');
+
+    // Xử lý nhấn vào từng thẻ
+
+    $$('[data-personal-status]', container).forEach(card => {
+
+        card.addEventListener('click', () => {
+
+            const selected = card.dataset.personalStatus;
+
+            const statusFilter = $('#filter-status');
+
+            statusFilter.value = selected;
+
+            statusFilter.dispatchEvent(
+                new Event('change', {
+                    bubbles: true
+                })
+            );
+
+        });
+
+    });
+}
 async function loadReports() {
   $('#search').disabled=false;$('#filter-status').disabled=false;
   if (view === 'groups' && role === 'ADMIN') return window.UitDuplicates.groups();
@@ -125,10 +392,36 @@ async function loadReports() {
     const data=await apiQuery('reports',{...reportContext,page:listPage,view,building_id:$('#filter-building').value,floor_id:$('#filter-floor').value,status:$('#filter-status').value,search:$('#search').value});
     if(request!==listRequest)return;
     listPage=data.page;
-    $('#report-list').innerHTML=data.items.length?`<div class="table-scroll"><table><thead><tr><th>Báo cáo / sự cố</th><th>Vị trí</th><th>Mức độ</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody>${data.items.map(r=>`<tr><td><strong>${esc(r.title)}</strong>${r.duplicate_of_report_id?'<small>Đã gộp theo BC'+String(r.duplicate_of_report_id).padStart(4,'0')+'</small>':''}<small>#BC${String(r.id).padStart(4,'0')} · ${esc(r.category_name)}</small></td><td>${esc(r.location_name)}<small>${esc(r.building_name)} · ${esc(r.floor_name || 'Không phân tầng')}</small></td><td>${badge(r.incident_urgency || r.urgency)}</td><td>${badge(r.incident_status || r.status)}${reviewHint(r,true)}${r.assignee_name?`<small>${esc(r.assignee_name)}</small>`:''}</td><td><small>${date(r.created_at)}</small></td><td><a class="table-link" href="${link('detail',{id:r.id})}">Xem chi tiết</a></td></tr>`).join('')}</tbody></table></div>${pager(data)}`:empty('Chưa có báo cáo trong danh sách này','Báo cáo phù hợp với bộ lọc sẽ xuất hiện tại đây.');
+    renderPersonalStats(data.personalStats);
+      $('#report-list').innerHTML=data.items.length?`<div class="table-scroll"><table><thead><tr><th>Báo cáo / sự cố</th><th>Vị trí</th><th>Mức độ</th><th>Trạng thái</th><th>Ngày gửi</th><th></th></tr></thead><tbody>${data.items.map(r=>`<tr><td><strong>${esc(r.title)}</strong>${r.duplicate_of_report_id?'<small>Đã gộp theo BC'+String(r.duplicate_of_report_id).padStart(4,'0')+'</small>':''}<small>#BC${String(r.id).padStart(4,'0')} · ${esc(r.category_name)}</small></td><td>${esc(r.location_name)}<small>${esc(r.building_name)} · ${esc(r.floor_name || 'Không phân tầng')}</small></td><td>${badge(r.incident_urgency || r.urgency)}</td><td>${badge(r.incident_status || r.status)}${reviewHint(r,true)}${r.assignee_name?`<small>${esc(r.assignee_name)}</small>`:''}</td><td><small>${date(r.created_at)}</small></td><td><a class="table-link" href="${link('detail',{id:r.id})}">Xem chi tiết</a></td></tr>`).join('')}</tbody></table></div>${pager(data)}`:empty('Chưa có báo cáo trong danh sách này','Báo cáo phù hợp với bộ lọc sẽ xuất hiện tại đây.');
     labelRows('#report-list');
     $$('[data-page]',$('#report-list')).forEach(b=>b.onclick=()=>{listPage=Number(b.dataset.page);loadReports();});
-  } catch(e){$('#report-list').innerHTML=empty('Không tải được danh sách',e.message);}
+  } catch(e) {
+
+      if (request !== listRequest) return;
+
+      $('#report-list').innerHTML = empty(
+          'Không tải được danh sách',
+          e.message
+      );
+
+      const statsContainer = $('#personal-stats');
+
+      if (statsContainer) {
+
+          statsContainer.innerHTML = `
+              <div class="personal-loading">
+                  Không tải được thống kê cá nhân.
+                  Vui lòng thử lại.
+              </div>
+          `;
+
+          statsContainer.setAttribute(
+              'aria-busy',
+              'false'
+            );
+      }
+  }
 }
 async function initReports() {
   const m=await getMaster();$('#filter-building').innerHTML='<option value="">Tất cả tòa nhà</option>'+options(m.buildings);
