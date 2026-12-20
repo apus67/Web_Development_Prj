@@ -1,0 +1,566 @@
+/* =====================================
+   01. BẢNG MÀU GIAO DIỆN UIT FIXED
+   ===================================== */
+
+:root {
+    --canvas: #f4f7fc;
+    --surface: #ffffff;
+
+    --ink: #192e50;
+    --muted: #64748b;
+    --line: #e2e8f0;
+
+    --accent: #4167c9;
+    --hover: #3155b5;
+    --tint: #eef3ff;
+
+    --radius: 14px;
+
+    --shadow: 0 4px 16px rgba(20, 40, 80, 0.05);
+    --lift: 0 8px 24px rgba(20, 40, 80, 0.10);
+}
+
+body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =====================================
+   02. SIDEBAR
+   ===================================== */
+
+.sidebar {
+    background: linear-gradient(
+        180deg,
+        #233b70 0%,
+        #192e58 100%
+    );
+
+    border-right: none;
+
+    box-shadow:
+        4px 0 18px rgba(15, 23, 42, 0.08);
+}
+
+@media (min-width: 1161px) {
+    :root {
+        --rail: 250px;
+    }
+}
+
+/* Logo thương hiệu */
+
+.sidebar .brand {
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar .brand img {
+    width: 42px;
+    height: 42px;
+
+    background: #ffffff;
+
+    padding: 5px;
+    border-radius: 12px;
+
+    object-fit: contain;
+}
+
+.sidebar .brand-light {
+    color: #b7cdf8;
+    font-weight: 400;
+}
+
+/* Tiêu đề nhóm menu */
+
+.sidebar .sidebar-caption {
+    color: #a8bde5;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+
+    margin-top: 30px;
+    margin-bottom: 12px;
+}
+
+/* Các lựa chọn trong menu */
+
+.sidebar .nav-item {
+    color: #dbe6fa;
+
+    padding: 13px 15px;
+    margin: 5px 0;
+
+    border-radius: 11px;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Khi di chuột vào menu */
+
+.sidebar .nav-item:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+/* Menu đang được chọn */
+
+.sidebar .nav-item.active {
+    background: #4167c9;
+    color: #ffffff;
+    font-weight: 600;
+
+    box-shadow:
+        inset 3px 0 0 #b6ceff,
+        0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Icon menu */
+
+.sidebar .nav-icon {
+    color: inherit;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar .glyph {
+    color: inherit;
+    width: 20px;
+    height: 20px;
+}
+
+/* Đường phân cách */
+
+.sidebar .nav-divider {
+    background: rgba(255, 255, 255, 0.15);
+
+    height: 1px;
+    margin: 22px 10px;
+}
+
+/* Phần thông tin trường */
+
+.sidebar .school-mark {
+    color: #ffffff;
+}
+
+.sidebar .sidebar-bottom p {
+    color: #d9e5fa;
+}
+
+.sidebar .sidebar-bottom small {
+    color: #a9bedf;
+}
+
+.sidebar #close-menu {
+    color: #ffffff;
+}
+
+.sidebar #close-menu:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* =====================================
+   03. TOPBAR
+   ===================================== */
+
+.topbar {
+    background: #ffffff;
+
+    border-bottom: 1px solid #e5eaf2;
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.025);
+}
+
+@media (min-width: 931px) {
+    .topbar {
+        height: 76px;
+        padding: 0 32px;
+    }
+}
+
+.breadcrumb {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Avatar người dùng */
+
+.topbar .avatar {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #e8efff;
+    color: #365fc5;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.user-menu {
+    gap: 14px;
+}
+
+.user-menu strong {
+    color: #192e50;
+    font-size: 14px;
+}
+
+.user-menu small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Nút thông báo */
+
+.topbar .icon-button {
+    border-radius: 12px;
+
+    color: #536583;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.topbar .icon-button:hover {
+    background: #eef3ff;
+    color: #4167c9;
+}
+
+/* Nút đăng xuất */
+
+.topbar .logout {
+    color: #c24141;
+
+    font-weight: 500;
+    border-radius: 10px;
+
+    transition: background 0.2s ease;
+}
+
+.topbar .logout:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* =====================================
+   04. MAIN CONTENT
+   ===================================== */
+
+@media (min-width: 931px) {
+    .main-content {
+        padding: 32px;
+    }
+}
+
+.page-heading {
+    margin-bottom: 26px;
+}
+
+.page-heading h1 {
+    color: #192e50;
+
+    font-size: clamp(24px, 2.3vw, 32px);
+    font-weight: 700;
+
+    letter-spacing: -0.7px;
+    line-height: 1.35;
+}
+
+.page-heading p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Các khối nội dung */
+
+.panel {
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 16px;
+
+    box-shadow:
+        0 4px 16px rgba(20, 40, 80, 0.045);
+}
+
+.panel-title {
+    color: #192e50;
+    font-weight: 600;
+}
+
+/* =====================================
+   05. BUTTON
+   ===================================== */
+
+.btn {
+    border-radius: 11px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.btn.primary {
+    background: #4167c9;
+    color: #ffffff;
+
+    box-shadow:
+        0 4px 10px rgba(65, 103, 201, 0.18);
+}
+
+.btn.primary:hover {
+    background: #3155b5;
+
+    box-shadow:
+        0 6px 14px rgba(65, 103, 201, 0.24);
+}
+
+.btn.secondary {
+    background: #ffffff;
+    color: #334155;
+
+    border: 1px solid #dce4ef;
+}
+
+.btn.secondary:hover {
+    background: #f1f5f9;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   06. INPUT - SELECT - TEXTAREA
+   ===================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="date"],
+input[type="datetime-local"],
+input:not([type]),
+select,
+textarea {
+    background-color: #ffffff;
+
+    border: 1px solid #dce4ef;
+    border-radius: 11px;
+
+    color: #192e50;
+
+    font-size: 14px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #4167c9;
+
+    outline: 3px solid rgba(65, 103, 201, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #8492a6;
+}
+
+/* =====================================
+   07. DASHBOARD ADMIN
+   ===================================== */
+
+body[data-role="ADMIN"] .stat-card {
+    background: #ffffff;
+
+    border: 1px solid #e5eaf2;
+    border-radius: 18px;
+
+    padding: 22px;
+
+    box-shadow:
+        0 4px 16px rgba(20, 40, 80, 0.05);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+body[data-role="ADMIN"] .stat-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+body[data-role="ADMIN"] .stat-card b {
+    font-size: 34px;
+    font-weight: 700;
+
+    color: #192e50;
+
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-role="ADMIN"] .stat-card small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+body[data-role="ADMIN"] .stat-icon {
+    background: #eaf1ff;
+    color: #4167c9;
+
+    border-radius: 12px;
+}
+
+@media (hover: hover)
+and (prefers-reduced-motion: no-preference) {
+
+    body[data-role="ADMIN"] .stat-card:hover {
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 10px 25px rgba(20, 40, 80, 0.10);
+    }
+}
+
+/* =====================================
+   08. FILTERS
+   ===================================== */
+
+.filters {
+    background: #f8faff;
+
+    padding: 20px 24px;
+
+    border-bottom: 1px solid #e8edf5;
+
+    gap: 12px;
+}
+
+.filters input,
+.filters select {
+    min-height: 46px;
+
+    background-color: #ffffff;
+
+    border-radius: 11px;
+}
+
+.tabs {
+    background: #ffffff;
+
+    border-bottom: 1px solid #e5eaf2;
+
+    gap: 24px;
+}
+
+.tabs button {
+    color: #64748b;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: color 0.2s ease;
+}
+
+.tabs button:hover {
+    color: #4167c9;
+}
+
+.tabs button.selected {
+    color: #4167c9;
+
+    font-weight: 600;
+
+    border-bottom: 3px solid #4167c9;
+}
+
+/* =====================================
+   09. RESPONSIVE
+   ===================================== */
+
+@media (max-width: 600px) {
+
+    .main-content {
+        padding: 18px 14px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        border-radius: 14px;
+    }
+
+    .filters {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .filters input,
+    .filters select {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+
+    body[data-role="ADMIN"] .stat-card {
+        padding: 16px;
+    }
+
+    body[data-role="ADMIN"] .stat-card b {
+        font-size: 28px;
+    }
+
+    .tabs {
+        gap: 18px;
+        padding: 0 16px;
+    }
+
+    .tabs button {
+        font-size: 13px;
+    }
+}
